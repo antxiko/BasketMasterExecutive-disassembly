@@ -1,0 +1,4 @@
+# La rutina que reparte el segundo BIN y maneja la memoria
+0xCF08   # la direccion de arranque de su cabecera: BLOAD"cas:",R salta aqui
+0xCF36   # la llama el juego al empezar (0xA544): trae de vuelta los dibujos del menu
+0xCF7A   # mueve_memoria la escribe como destino de los call de la biblioteca (0xD414 y 0xD440)

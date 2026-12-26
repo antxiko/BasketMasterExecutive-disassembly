@@ -1,0 +1,9 @@
+B 0xE740 LOS DIBUJOS DEL MENU (segundo BIN, en la cinta en 0xC394). Los pinta 0xA54A, cada uno con su color. 30 casillas de ancho.
+D 0xE740 0xE920 fernando_martin FERNANDO MARTIN: 240 x 16 puntos
+F 0xE740 30
+D 0xE920 0xEDD0 executive (C) DINAMIC 1987 y Executive: 240 x 40
+F 0xE920 30
+D 0xEDD0 0xF190 version VERSION: 240 x 32
+F 0xEDD0 30
+D 0xF190 0xF280 margen El borde de abajo: 240 x 8
+F 0xF190 30

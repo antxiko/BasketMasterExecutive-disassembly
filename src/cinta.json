@@ -1,0 +1,76 @@
+{
+ "version": [
+  1,
+  21
+ ],
+ "blocks": [
+  {
+   "id": 53,
+   "head": "5453582e5249505045522020202020200f0000006d616b655453582076302e382e3162",
+   "info": "META TSX.RIPPER = makeTSX v0.8.1b"
+  },
+  {
+   "id": 53,
+   "head": "5453582e4c4f414420202020202020200900000052554e224341533a22",
+   "info": "META TSX.LOAD = RUN\"CAS:\""
+  },
+  {
+   "id": 53,
+   "head": "544f5345432e4e414d45202020202020540000004665726e616e646f204d617274696e204261736b6574204d6173746572202d20457865637574697665202831393837292844696e616d696329284553295b215d5b52554e274341532d275d5b76302e382e31625d",
+   "info": "META TOSEC.NAME = Fernando Martin Basket Master - Executive (1987)(Dinamic)(ES)[!][RUN'CAS-'][v0.8.1b]"
+  },
+  {
+   "id": 50,
+   "head": "57000900294665726e616e646f204d617274696e204261736b6574204d6173746572202d20457865637574697665010744696e616d6963020744696e616d696303043139383704026573050467616d6506012d07012d08012d",
+   "info": "ARCHIVE 0x00=Fernando Martin Basket Master - Executive | 0x01=Dinamic | 0x02=Dinamic | 0x03=1987 | 0x04=es | 0x05=game | 0x06=- | 0x07=- | 0x08=-"
+  },
+  {
+   "id": 75,
+   "head": "6b04be02fe777c05be022454",
+   "info": "KCS  pause=1131ms pilot=30718x702T bit0=1404T bit1=702T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block04.raw"
+  },
+  {
+   "id": 75,
+   "head": "2103bc02fe1d7805bc022454",
+   "info": "KCS  pause=801ms pilot=7678x700T bit0=1400T bit1=700T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block05.raw"
+  },
+  {
+   "id": 75,
+   "head": "6d04bb02fe777605bb022454",
+   "info": "KCS  pause=1133ms pilot=30718x699T bit0=1398T bit1=699T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block06.raw"
+  },
+  {
+   "id": 75,
+   "head": "2205bc02fd1d7905bc022454",
+   "info": "KCS  pause=1314ms pilot=7677x700T bit0=1401T bit1=700T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block07.raw"
+  },
+  {
+   "id": 75,
+   "head": "6e04bc02ff777805bc022454",
+   "info": "KCS  pause=1134ms pilot=30719x700T bit0=1400T bit1=700T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block08.raw"
+  },
+  {
+   "id": 75,
+   "head": "2905bc02fe1d7905bc022454",
+   "info": "KCS  pause=1321ms pilot=7678x700T bit0=1401T bit1=700T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block09.raw"
+  },
+  {
+   "id": 75,
+   "head": "6c04bd02fe777a05bd022454",
+   "info": "KCS  pause=1132ms pilot=30718x701T bit0=1402T bit1=701T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block10.raw"
+  },
+  {
+   "id": 75,
+   "head": "0000bd02ff1d7a05bd022454",
+   "info": "KCS  pause=0ms pilot=7679x701T bit0=1402T bit1=701T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block11.raw"
+  }
+ ]
+}

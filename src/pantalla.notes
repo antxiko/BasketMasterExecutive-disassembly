@@ -1,0 +1,661 @@
+B 0xB3B0 LA PRESENTACION y LA BIBLIOTECA (primer BIN). El fichero se carga en 0xB3B0-0xDD18 y no se mueve. La primera parte es la pantalla de
+B 0xB3B0 carga y la rutina que la pinta, y se pisa con los BIN que vienen detras; de 0xD0AC a 0xDD18 se queda en memoria: es una biblioteca de
+B 0xB3B0 rutinas (pintar, escribir, teclado, cuentas, azar, interrupcion) que el juego usa durante toda la partida.
+D 0xB3B0 0xCBB0 pantalla_dibujo Los puntos de la pantalla de carga: 256 x 192
+F 0xB3B0 32
+D 0xCBB0 0xCEB0 pantalla_colores Un color por casilla, como en el Spectrum: 32 x 24
+F 0xCBB0 32
+D 0xCEB0 0xCF08 resto_a Basura del ordenador en que se hizo; no la usa nadie
+L 0xCF08 pinta_la_presentacion BLOAD"cas:",R salta aqui
+C 0xCF08 los puntos y, detras, los colores
+C 0xCF0C la direccion 0 de la VRAM
+C 0xCF0F para escribir
+C 0xCF14 6144 bytes
+L 0xCF17 pinta_puntos
+C 0xCF18 al chip de video
+C 0xCF1B queda otro
+C 0xCF20 los colores
+C 0xCF22 en 0x2000
+C 0xCF29 768 casillas
+L 0xCF2C pinta_casilla
+C 0xCF2C su color
+C 0xCF2D ocho lineas con el mismo
+L 0xCF2F pinta_color
+C 0xCF31 un respiro para el chip
+C 0xCF3C y vuelve al BASIC, que lee el segundo BIN
+D 0xCF3D 0xD098 resto_b Mas basura; las variables de la biblioteca estan en medio
+V 0xD098 linea Linea (o Y) en la que se pinta
+V 0xD099 columna
+V 0xD09A dibujo Los puntos que se pintan
+V 0xD0A0 alto En puntos
+V 0xD0A2 ancho En casillas
+V 0xD0AC quien_saca Lo pitado, para la cortina
+V 0xD0CA r_encendida
+V 0xD0CB lado_de_la_repeticion
+D 0xD098 0xD160 vars_biblioteca Variables; en la cinta traen basura
+B 0xD160 LA TABLA DE SALTOS de la biblioteca: 27 rutinas. El juego casi nunca pasa por ella: llama directamente a cada una. Las que no usa se
+B 0xD160 marcan como "no la llama el juego" (buscadas en el listado).
+L 0xD160 b_prepara
+L 0xD163 b_azar_entre_variables
+L 0xD166 b_lee_un_numero
+L 0xD169 b_espera_tecla
+L 0xD16C b_multiplica
+L 0xD16F b_multiplica_8
+L 0xD172 b_divide
+L 0xD175 b_divide_8
+L 0xD178 b_vuelve_al_basic
+L 0xD17B b_tecla_apretada
+L 0xD17E b_azar
+L 0xD181 b_borde
+L 0xD184 b_a_cero
+L 0xD187 b_borra_la_pantalla
+L 0xD18A b_color_de_letra
+L 0xD18D b_lee_decimal
+L 0xD190 b_color_de_fondo
+L 0xD193 b_guarda_palabra
+L 0xD196 b_pausa
+L 0xD199 b_escribe_detras
+L 0xD19C b_escribe_numero
+L 0xD19F b_escribe_byte
+L 0xD1A2 b_lee_teclado
+L 0xD1A5 b_mira_tecla
+L 0xD1A8 b_borra_cuadro
+L 0xD1AB b_pinta_opaco
+L 0xD1AE b_direccion_en_copia
+V 0xD1B1 formato_del_numero
+V 0xD1B2 en_hexadecimal
+V 0xD1B3 ancho_del_tabulador
+V 0xD1B4 con_copia No es cero si se pinta en una copia en memoria; el juego no lo usa
+V 0xD1B5 columnas
+V 0xD1B6 copia_puntos
+V 0xD1B8 copia_colores
+V 0xD1BA puntero_colores
+V 0xD1BC color
+V 0xD1C4 registros_vdp
+V 0xD1C5 registro_1
+V 0xD1CB registro_7
+V 0xD1CC fuente
+V 0xD1CE mapa_de_teclas
+D 0xD1B1 0xD1C4 vars_escritura
+D 0xD1C4 0xD1CC valores_vdp Los ocho registros del chip de video: SCREEN 2, sprites de 16 x 16
+D 0xD1CC 0xD1D0 punteros
+F 0xD1CC w1
+D 0xD1D0 0xD218 teclas Que da cada tecla, fila a fila
+F 0xD1D0 8
+D 0xD218 0xD221 palancas La direccion del joystick (0 a 8), en los mismos bits que los cursores
+V 0xD221 ranura_de_antes
+V 0xD222 ranura_ram
+V 0xD223 ranura
+V 0xD224 subranura
+V 0xD225 pagina
+V 0xD226 ranura_probada
+V 0xD227 pila_del_basic
+D 0xD221 0xD229 vars_ranuras
+D 0xD229 0xD230 marca DiNaMiC: con estas letras se comprueba si hay RAM
+D 0xD230 0xD241 texto_sin_ram Insuficiente Ram
+B 0xD241 PINTAR
+L 0xD241 borra_cuadro Un cuadro de ceros
+C 0xD244 en la pantalla
+L 0xD247 borra_en_pantalla
+C 0xD247 ld a,0 en vez de ld a,(hl)
+L 0xD24C pinta_opaco No la llama el juego por aqui
+L 0xD252 pinta_cuadro HL no; las variables: donde, los puntos, alto y ancho. Pinta los puntos y luego el color
+C 0xD252 ld a,(hl) y un nop
+L 0xD255 pinta_con
+C 0xD255 se escribe en el bucle
+C 0xD258 la columna por ocho
+C 0xD25F la linea entre ocho
+C 0xD266 para escribir
+C 0xD26B el ancho
+C 0xD270 por ocho: lo que ocupa una fila de casillas
+C 0xD277 los puntos
+C 0xD27A y otra vez con el color
+C 0xD27E ld a,color
+C 0xD285 en la tabla de colores
+L 0xD288 pinta_filas
+C 0xD288 el alto, en casillas
+L 0xD292 pinta_fila
+C 0xD296 donde
+C 0xD29C los puntos de esta fila
+L 0xD2A3 pinta_columna
+C 0xD2A5 ocho lineas
+L 0xD2A7 pinta_byte_b El byte o el color, segun lo que se haya escrito aqui
+C 0xD2AB una linea mas abajo
+C 0xD2B3 la siguiente fila
+V 0xD2B7 salto_de_fila
+C 0xD2BE 256 bytes de VRAM mas alla
+L 0xD2C3 borra_en_copia No la llama el juego
+L 0xD2C8 pinta_en_copia No la llama el juego
+L 0xD2CB pinta_en_copia_con
+C 0xD2CE el ancho
+C 0xD2D9 lo que falta para la linea siguiente
+C 0xD2E6 donde cae
+L 0xD2F1 copia_linea
+L 0xD300 copia_bytes
+D 0xD308 0xD30E rellena_bytes La otra version del bucle: con ceros
+L 0xD30E copia_colores_b
+L 0xD322 copia_fila_colores
+L 0xD327 copia_color
+D 0xD334 0xD358 resto_c Dos rutinas sueltas a las que no llega nadie: escribir y leer un byte de la VRAM
+B 0xD358 PREPARAR LA MAQUINA
+L 0xD358 prepara_la_maquina
+C 0xD359 quita la interrupcion pendiente
+C 0xD35C por si hubiera que volver al BASIC
+C 0xD360 pila nueva
+C 0xD364 que hay en la pagina 1
+C 0xD369 se apunta
+C 0xD36C busca RAM para 0x4000
+C 0xD374 no hay
+C 0xD376 donde estaba
+C 0xD37F cinco contadores a cero
+C 0xD385 los registros del chip de video
+C 0xD388 un jp en el gancho por el que pasa todo lo que se imprime
+C 0xD38D a imprime
+C 0xD393 257 bytes con 0x41
+L 0xD399 llena_la_tabla
+C 0xD39E en 0x4141, un jp a la interrupcion
+C 0xD3A9 la tabla, en 0x4000
+C 0xD3AD con IM 2 salta siempre a 0x4141
+C 0xD3B0 y borra la pantalla
+L 0xD3B3 no_hay_ram
+C 0xD3B8 Insuficiente Ram
+L 0xD3BB escribe_sin_ram
+L 0xD3C6 reinicia
+C 0xD3C8 un rato
+C 0xD3CB y vuelta a empezar
+L 0xD3CC que_ranura B, la pagina; devuelve en A la ranura y la subranura
+C 0xD3CC el segundo BIN cambia esto por un in a,(0xA8) mientras tapa la BIOS
+L 0xD3D1 que_ranura_gira
+L 0xD3D8 que_ranura_primaria
+C 0xD3DD esta expandida
+C 0xD3E7 la copia de su registro
+L 0xD3ED que_subranura_gira
+L 0xD3F4 que_subranura
+C 0xD3F4 en los bits 2 y 3
+L 0xD3FA busca_ram Prueba todas las ranuras y subranuras; acarreo si no hay
+L 0xD3FB busca_ram_ranura
+C 0xD401 esta expandida
+C 0xD413 la pone (el destino lo cambia el segundo BIN)
+C 0xD416 a ver si es RAM
+L 0xD41D busca_ram_siguiente
+C 0xD420 cuatro
+C 0xD425 no hay
+L 0xD427 busca_ram_expandida
+L 0xD428 busca_ram_subranura
+C 0xD42F con el bit de expandida
+C 0xD43F la pone (el destino lo cambia el segundo BIN)
+L 0xD449 busca_ram_otra_subranura
+L 0xD453 es_ram
+C 0xD459 escribe DiNaMiC
+C 0xD464 y lo lee
+L 0xD467 es_ram_compara
+C 0xD468 no se ha quedado
+L 0xD46F vuelve_al_basic No la llama el juego; el teclado saltaria aqui con una tecla de codigo 5, pero ninguna lo da
+C 0xD470 quita el gancho
+C 0xD479 el BASIC, a su pagina
+C 0xD47F la pantalla de texto
+C 0xD483 y la pila de entonces
+D 0xD488 0xD48B resto_d
+B 0xD48B LA INTERRUPCION
+L 0xD48B interrupcion
+C 0xD48D ha sido el chip de video
+C 0xD493 guarda todo
+C 0xD49A la musica y los ruidos (0xAAE6 escribe aqui)
+V 0xD49B gancho_de_la_musica
+C 0xD49D el reloj del partido (0x9F63 escribe aqui)
+V 0xD49E gancho_del_reloj
+C 0xD4A0 el teclado
+L 0xD4AA interrupcion_fin
+L 0xD4AC nada
+L 0xD4AD cuenta_interrupciones
+C 0xD4AD un contador de tres bytes
+L 0xD4BC cuenta_azar
+C 0xD4BC y otro, que es la semilla del azar
+L 0xD4C4 lee_y_mira
+L 0xD4CA borra_la_pantalla
+C 0xD4CA apagada
+C 0xD4CD arriba a la izquierda
+C 0xD4D0 donde se escribe
+C 0xD4D7 los puntos, a cero
+C 0xD4DD los colores
+C 0xD4E6 cada casilla, con su numero
+L 0xD4F0 enciende
+C 0xD4F3 bit 6 del registro 1
+L 0xD4F5 pon_registro_1
+L 0xD4F8 pon_registro B, el valor; C, el registro
+L 0xD501 apaga
+L 0xD508 pon_los_ocho
+L 0xD50D pon_uno
+L 0xD517 llena_vram HL, donde; BC, cuantos; A, con que
+L 0xD520 llena_vram_byte
+L 0xD529 numera_vram
+L 0xD532 numera_vram_byte
+L 0xD53C a_cero HL, donde; BC, cuantos
+L 0xD545 borde No la llama el juego
+L 0xD54D color_de_fondo No la llama el juego
+L 0xD555 color_de_letra A, el color
+L 0xD55F pon_color
+B 0xD564 EL TECLADO Y LOS JOYSTICKS, once filas en 0x4104: las nueve primeras del teclado y una por joystick, con los mismos bits que la fila de
+B 0xD564 los cursores. Por eso el juego puede redefinir sus teclas con movimientos del joystick.
+L 0xD564 lee_teclado
+L 0xD56A lee_teclado_sin_ei
+L 0xD56E lee_una_fila_t
+C 0xD56F la BIOS lee la fila
+C 0xD576 nueve
+C 0xD57B el joystick 1
+C 0xD583 y el 2
+L 0xD589 lee_joystick
+C 0xD58A la BIOS da la direccion, de 0 a 8
+C 0xD58E en los bits de los cursores
+C 0xD59C el boton
+C 0xD5A5 como la barra espaciadora
+L 0xD5A7 lee_joystick_fin
+L 0xD5A9 busca_tecla La primera tecla apretada: su numero en 0x410F y su letra en 0x4110; 0xFF si no hay
+L 0xD5AE busca_tecla_fila
+L 0xD5B5 busca_tecla_bit
+L 0xD5BB tecla_encontrada
+C 0xD5BE fila por ocho
+C 0xD5C1 mas el bit
+C 0xD5C8 que letra es
+C 0xD5CD la de volver al BASIC
+L 0xD5D2 apunta_letra
+L 0xD5D6 busca_tecla_sigue
+L 0xD5DE tecla_apretada A, su numero; Z si lo esta
+C 0xD5DE la fila
+C 0xD5EB y el bit
+C 0xD5F0 se construye un bit n,(hl)
+C 0xD5F2 y se escribe dos instrucciones mas abajo
+L 0xD5F8 mira_tecla No la llama el juego
+L 0xD603 mira_tecla_si
+B 0xD606 EL AZAR: la semilla es un contador de interrupciones; cada vez se multiplica por 41.
+L 0xD606 azar
+C 0xD60B por 5
+C 0xD60F por 40
+C 0xD612 y por 41
+C 0xD613 15 bits
+L 0xD61B azar_entre_variables No la llama el juego
+L 0xD622 azar_entre HL y DE, los topes
+C 0xD624 lo que hay entre los dos
+C 0xD628 32767 entre eso
+C 0xD632 el numero, entre lo anterior
+C 0xD637 mas el tope de abajo
+L 0xD63C guarda_palabra No la llama el juego
+D 0xD643 0xD66C lee_hexadecimal Rutinas para escribir numeros en hexadecimal: no las llama nadie
+L 0xD66C lee_decimal No la llama el juego
+D 0xD676 0xD680 lee_hexadecimal_entrada
+L 0xD680 lee_texto Hasta linea (0xD098) letras, en 0x4146; acaba en 0xFF
+C 0xD683 cuantas
+L 0xD689 lee_texto_empieza
+L 0xD699 lee_letra
+C 0xD699 el cursor
+C 0xD69C y para atras
+L 0xD6A2 lee_letra_espera
+C 0xD6A5 RETURN
+C 0xD6A9 borrar
+C 0xD6AD de la barra a la Z
+L 0xD6BC acepta_letra
+C 0xD6BC la escribe
+C 0xD6BE y detras, el final
+L 0xD6CD acaba_texto
+C 0xD6CF quita el cursor
+C 0xD6D3 no era un numero
+C 0xD6D6 cuantas letras
+L 0xD6DB texto_a_numero
+L 0xD6E5 texto_a_numero_letra
+L 0xD6F1 texto_a_numero_cifra
+L 0xD702 texto_a_numero_sigue
+L 0xD705 texto_a_numero_signo
+L 0xD70A cambia_signo HL
+L 0xD712 borra_letra
+B 0xD724 LAS CUENTAS
+L 0xD724 multiplica_16 HL = HL x BC
+C 0xD729 16 bits
+L 0xD72B multiplica_16_bit
+C 0xD731 suma
+L 0xD732 multiplica_16_sigue
+L 0xD73B divide_16 HL = HL / BC; el resto, en 0x411A
+L 0xD742 divide_16_bit
+C 0xD748 cabe
+C 0xD74C no cabia
+L 0xD74D divide_16_sigue
+L 0xD75B multiplica_8 No la llama el juego
+L 0xD75F multiplica_8_bit
+L 0xD764 multiplica_8_sigue
+L 0xD769 divide_8 No la llama el juego
+L 0xD76D divide_8_bit
+L 0xD774 divide_8_sigue
+L 0xD77E direccion_en_copia No la llama el juego
+L 0xD78F direccion_puntos
+L 0xD793 direccion_puntos_sigue
+L 0xD7A5 direccion_colores
+L 0xD7AA direccion_colores_sigue
+L 0xD7C4 pausa A, cuanto; con 0, espera una tecla
+L 0xD7C7 espera_tecla Devuelve en A la letra
+L 0xD7CA espera_soltar
+C 0xD7D0 que no haya ninguna
+L 0xD7D4 espera_apretar
+C 0xD7DA y luego, una
+L 0xD7E2 pausa_bucle
+L 0xD7E3 pausa_uno
+C 0xD7E3 866 vueltas, unos seis milisegundos
+L 0xD7E6 pausa_espera
+L 0xD7EE pausa_y_lee
+L 0xD7F9 escribe_byte No la llama el juego
+L 0xD7FC escribe_numero No la llama el juego
+L 0xD80C escribe_numero_formato
+L 0xD81B escribe_numero_junto
+L 0xD825 escribe_numero_blancos
+L 0xD829 escribe_numero_cifras
+L 0xD851 escribe_numero_decimal
+L 0xD86C escribe_numero_ultima
+L 0xD872 escribe_signo
+L 0xD879 escribe_cifra
+L 0xD87B resta_cifra
+L 0xD888 escribe_segun_formato
+D 0xD88D 0xD8A6 formatos_de_cifra Tres finales de la rutina anterior, a los que salta por 0x411C: sin ceros, tal cual y con blancos
+L 0xD8A6 hexa_alto
+L 0xD8AC hexa
+L 0xD8B4 hexa_bajo
+L 0xD8B8 escribe_detras No la llama el juego
+B 0xD8C1 ESCRIBIR LETRAS
+L 0xD8C1 colorea_letra
+C 0xD8C5 la tabla de colores
+C 0xD8CB ocho lineas, cada una con el suyo
+L 0xD8D0 colorea_letra_linea
+L 0xD8D7 colorea_letra_en_copia
+L 0xD8DF imprime Lo que hace cada rst 0x18
+C 0xD8E7 no vuelve a la BIOS
+L 0xD8EB letra_b
+C 0xD8EB un dibujo
+C 0xD8EF salto de linea
+C 0xD8F4 atras
+C 0xD8F9 tabulador
+C 0xD8FE borrar
+L 0xD903 letra_dibujo
+C 0xD906 ocho bytes por letra
+C 0xD909 el juego de letras
+C 0xD914 los puntos
+C 0xD915 la columna
+C 0xD91F la fila
+L 0xD92A letra_linea
+C 0xD930 y su color
+L 0xD935 letra_en_copia
+L 0xD94D letra_en_copia_linea
+L 0xD95A letra_avanza
+C 0xD95D una columna mas
+C 0xD961 cabe
+L 0xD964 salto_de_linea
+C 0xD96C 24 filas
+L 0xD971 pon_la_fila
+L 0xD975 pon_la_columna
+L 0xD979 atras
+L 0xD990 atras_columna
+L 0xD993 atras_fila
+L 0xD996 tabulador
+L 0xD9A0 tabulador_busca
+L 0xD9AC borra_atras
+D 0xD9B6 0xDA18 lista_de_pintado En la cinta, basura; durante la partida, la lista de 0x94B0
+D 0xDA18 0xDD19 letras El juego de letras, del blanco a la tilde: 96 dibujos de 8 bytes (al ultimo le falta uno)
+F 0xDA18 8
+C 0xCF0B no la puede interrumpir la BIOS a medias
+C 0xCF11 la segunda mitad de la direccion
+C 0xCF17 un byte
+C 0xCF1C aun no es cero
+C 0xCF24 para escribir
+C 0xCF32 (solo para perder tiempo)
+C 0xCF34 ocho veces
+C 0xCF37 una casilla menos
+C 0xCF3A hasta la ultima
+C 0xD25E la parte baja
+C 0xD26A la parte alta
+C 0xD273 dentro de la suma de 0xD2B6
+C 0xD276 se guarda
+C 0xD27D el color, de operando
+C 0xD280 en el bucle
+C 0xD284 los colores van 0x2000 mas alla
+C 0xD28F las filas
+C 0xD292 las que quedan
+C 0xD298 la direccion
+C 0xD29F las casillas de una fila
+C 0xD2A9 al chip
+C 0xD2AF la de al lado
+C 0xD2BA por donde sigue
+C 0xD2C3 la version de ceros
+C 0xD2C8 la version que copia
+C 0xD2CB la que toque
+C 0xD2D5 32
+C 0xD2DC y para los colores
+C 0xD2DF la columna
+C 0xD2E3 la linea
+C 0xD2E9 los puntos
+C 0xD2ED cuantas lineas
+C 0xD2F4 una linea
+C 0xD2F7 a la siguiente
+C 0xD300 de un sitio a otro
+C 0xD30E los colores de la copia
+C 0xD311 el alto en casillas
+C 0xD31A una mas, por si asoma
+C 0xD31C con que color
+C 0xD323 el ancho
+C 0xD327 el color
+C 0xD32C a la fila siguiente
+C 0xD358 a solas
+C 0xD35B a donde volver
+C 0xD363 y se deja en la nueva
+C 0xD366 lo que hay
+C 0xD36E se apunta
+C 0xD371 busca
+C 0xD379 se apunta
+C 0xD37C en la RAM recien puesta
+C 0xD38A el salto
+C 0xD390 y a donde
+C 0xD396 B a cero son 256 vueltas; C, lo que se pone
+C 0xD39D y el 257
+C 0xD3A0 en su sitio
+C 0xD3A3 la interrupcion
+C 0xD3A6 a donde
+C 0xD3AF y en marcha
+C 0xD3B3 al principio de la linea
+C 0xD3B5 por la BIOS
+C 0xD3BC el + acaba el texto
+C 0xD3C0 una letra
+C 0xD3CF la pagina 0 es una vuelta
+C 0xD3D2 ya esta
+C 0xD3D4 dos bits por pagina
+C 0xD3D8 la ranura
+C 0xD3E0 su entrada
+C 0xD3E2 el bit 7 dice si lo esta
+C 0xD3E5 se junta
+C 0xD3EB sus subranuras
+C 0xD3F0 dos bits por pagina
+C 0xD3F6 la subranura
+C 0xD3F8 todo junto
+C 0xD3FA desde la 0
+C 0xD3FB la que toca probar
+C 0xD404 su entrada
+C 0xD40C la direccion
+C 0xD410 se apunta
+C 0xD41B encontrada
+C 0xD41D la siguiente
+C 0xD423 aun quedan
+C 0xD427 desde la subranura 0
+C 0xD428 la que toca
+C 0xD42D en los bits 2 y 3
+C 0xD437 la pagina
+C 0xD43C se apunta
+C 0xD447 encontrada
+C 0xD449 la siguiente
+C 0xD44F aun quedan
+C 0xD451 otra ranura
+C 0xD453 la pagina
+C 0xD45E siete letras
+C 0xD461 las copia
+C 0xD465 y las siete se leen
+C 0xD469 no es RAM
+C 0xD472 un ret
+C 0xD475 interrupciones de la BIOS
+C 0xD47C lo pone
+C 0xD48B sola
+C 0xD490 no: era otra cosa
+C 0xD4A3 lo recupera todo
+C 0xD4B0 una mas
+C 0xD4B8 el tercer byte
+C 0xD4BF una mas
+C 0xD4C4 las teclas
+C 0xD4C7 y cual es
+C 0xD4D3 6144
+C 0xD4DA la tabla de colores
+C 0xD4E0 el de ahora
+C 0xD4E3 a llenar
+C 0xD4E9 768 casillas
+C 0xD4F0 la copia de los registros
+C 0xD4F6 el registro 1
+C 0xD4F8 el valor
+C 0xD4FC y el registro, con el bit 7
+C 0xD504 se quita
+C 0xD508 desde el ultimo
+C 0xD50E al chip
+C 0xD513 hasta el 0
+C 0xD517 se guarda
+C 0xD51C para escribir
+C 0xD521 un byte
+C 0xD529 desde el que diga A
+C 0xD52E para escribir
+C 0xD533 un byte
+C 0xD535 y el siguiente
+C 0xD53C el primero
+C 0xD541 los demas
+C 0xD542 se copian de uno en otro
+C 0xD548 al registro 7
+C 0xD54E se queda la tinta
+C 0xD555 los cuatro bits de arriba
+C 0xD55A se queda el fondo
+C 0xD560 el color nuevo
+C 0xD565 las lee
+C 0xD56A donde se dejan
+C 0xD572 (la BIOS las deja puestas)
+C 0xD573 su fila
+C 0xD58D (la BIOS las deja puestas)
+C 0xD594 su entrada
+C 0xD597 su fila
+C 0xD5A1 apretado
+C 0xD5A9 desde la primera fila
+C 0xD5AC once
+C 0xD5AF ninguna de esta
+C 0xD5B5 el bit a cero
+C 0xD5BD que fila es
+C 0xD5C5 su entrada
+C 0xD5D2 y se apunta
+C 0xD5D6 la fila siguiente
+C 0xD5D9 no hay ninguna
+C 0xD5E5 donde estan
+C 0xD5EF el numero de bit, en su sitio
+C 0xD607 la semilla
+C 0xD60A en DE
+C 0xD615 la nueva
+C 0xD618 solo la parte baja
+C 0xD61B los topes, en variables
+C 0xD626 en BC
+C 0xD62B cuantos caben
+C 0xD638 en la variable
+C 0xD66C en base diez
+C 0xD671 (0xD658)
+C 0xD686 a donde salta con cada letra
+C 0xD68D se apunta
+C 0xD694 el texto
+C 0xD697 ninguna letra
+C 0xD6A1 el final, de momento
+C 0xD6A7 hecho
+C 0xD6AF no vale
+C 0xD6B3 no vale
+C 0xD6C2 una letra mas
+C 0xD6C8 aun caben
+C 0xD6CA (no lo mira nadie)
+C 0xD6D0 la base
+C 0xD6D7 en la variable
+C 0xD6E6 el signo menos
+C 0xD6F1 el final
+C 0xD6F6 por la base
+C 0xD701 mas la cifra
+C 0xD705 era negativo
+C 0xD70A al reves
+C 0xD710 y mas uno
+C 0xD712 no hay ninguna
+C 0xD718 borra el cursor
+C 0xD71E y la letra
+C 0xD725 el resultado, a cero
+C 0xD72B el bit de abajo
+C 0xD732 el doble
+C 0xD739 lo recupera
+C 0xD73C el resto, a cero
+C 0xD742 el bit de arriba
+C 0xD746 al resto
+C 0xD74F 16 bits
+C 0xD755 el resto
+C 0xD758 el cociente
+C 0xD75C ocho bits
+C 0xD761 suma
+C 0xD76F al resto
+C 0xD770 cabe
+C 0xD779 el resto
+C 0xD782 la linea
+C 0xD78A 32 columnas
+C 0xD790 suma
+C 0xD7A0 y los colores
+C 0xD7A6 suma
+C 0xD7B9 se apunta
+C 0xD7BD donde esta la copia
+C 0xD7C5 una pausa
+C 0xD7CA mira
+C 0xD7CD la letra
+C 0xD7D4 mira
+C 0xD7E2 cuantas veces
+C 0xD7E6 una menos
+C 0xD7EE una pausa corta
+C 0xD7F3 las teclas
+C 0xD7FD sin signo
+C 0xD800 es negativo
+C 0xD809 en positivo
+C 0xD80C como se escriben
+C 0xD81B el signo, antes
+C 0xD829 como tratar los ceros
+C 0xD830 en hexadecimal
+C 0xD851 los miles de diez
+C 0xD857 los miles
+C 0xD85D las centenas
+C 0xD863 las decenas
+C 0xD869 las unidades
+C 0xD872 el signo
+C 0xD879 un caracter antes del 0
+C 0xD87C resta la potencia
+C 0xD881 y una de mas
+C 0xD8A6 la cifra de arriba
+C 0xD8AE de la A en adelante
+C 0xD8B8 lo que hay detras del call
+C 0xD8BC un cero acaba
+C 0xD8C3 donde esta la letra
+C 0xD8D1 el suyo
+C 0xD8D7 donde
+C 0xD8DD en la copia
+C 0xD8E2 la escribe
+C 0xD903 su numero
+C 0xD90D su dibujo
+C 0xD90E en pantalla
+C 0xD922 para escribir
+C 0xD92B una linea
+C 0xD933 y avanza
+C 0xD94D una linea
+C 0xD957 el color
+C 0xD95E el ancho
+C 0xD965 a la primera
+C 0xD968 y una fila mas
+C 0xD970 a la de arriba
+C 0xD97D ya estaba en la primera
+C 0xD983 a la ultima columna
+C 0xD986 y una fila menos
+C 0xD98C a la ultima
+C 0xD99C de cuantas en cuantas
+C 0xD9A0 hasta pasarla
+C 0xD9AC atras
+C 0xD9AF un blanco
+C 0xD9B4 y atras

@@ -1,0 +1,32 @@
+# Los textos
+
+## Quién lo firma
+
+En el menú está dibujado **(C) DINAMIC 1987**. No hay más: ni quién lo programó, ni quién lo dibujó, ni quién hizo la música. En el juego tampoco pone "Basket Master"; solo FERNANDO MARTIN y Executive VERSION.
+
+![el rótulo](../imagenes/rotulo.png)
+
+## Todos
+
+| Original | En inglés |
+|---|---|
+| 1 JUGADOR, 2 JUGADORES | 1 PLAYER, 2 PLAYERS |
+| 3 NIVEL: NOVATO, AMATEUR, NBA | 3 LEVEL: ROOKIE, AMATEUR, NBA |
+| 4 CAMBIAR NOMBRES | 4 CHANGE NAMES |
+| 5 ELEGIR CONTROL | 5 CHOOSE CONTROLS |
+| CAMPO IZQUIERDO:, CAMPO DERECHO: | LEFT SIDE:, RIGHT SIDE: |
+| JUGADOR 1, JUGADOR 2, MARTIN F. | PLAYER 1, PLAYER 2, MARTIN F. |
+| TECLADO, REDEFINIR, 0 MENU | KEYBOARD, REDEFINE, 0 MENU |
+| ARRIBA:, ABAJO:, IZQUIERDA:, DERECHA:, FUNCION:, PAUSA:, O.K. | UP:, DOWN:, LEFT:, RIGHT:, ACTION:, PAUSE:, O.K. |
+| TIME (ya en inglés: tiempo) | TIME |
+| D O B L E S | DOUBLE DRIBBLE |
+| PERSONAL | PERSONAL FOUL |
+| * FUERA * | * OUT * |
+| CANASTA ! | BASKET ! |
+| CAMPO ATRAS | BACKCOURT VIOLATION |
+| TIEMPO !! | TIME !! |
+| FIN DE JUEGO | END OF GAME |
+| EXPULSADO POR PERSONALES | FOULED OUT |
+| POR PERSONALES | ON PERSONAL FOULS |
+| CANASTAS, PERSONALES, TIROS LIBRES, REBOTES, TRIPLES | BASKETS, PERSONAL FOULS, FREE THROWS, REBOUNDS, THREE-POINTERS |
+| Insuficiente Ram | Not enough RAM |

@@ -1,0 +1,3440 @@
+B 0x84D0 EL JUEGO. BLOAD"cas:",R salta aqui con la pantalla de carga puesta, la biblioteca de rutinas en 0xD160-0xDD18 (primer BIN), los
+B 0x84D0 dibujos en 0x415A-0x7FB9 y los del menu en 0x0007 (segundo BIN).
+B 0x84D0 
+B 0x84D0 El jugador 1 (J1) ataca siempre la canasta de la derecha y el jugador 2 (J2, o el MSX), la de la izquierda.
+B 0x84D0 Una posicion son dos bytes: Y en lineas de la pista (0 a 0x6F) y X en pasos de dos pixeles (0 a 0x7F).
+B 0x84D0 Direcciones, en un mando y en hacia donde se mira: 1 arriba, 3 abajo, 4 izquierda, 0x0C derecha; el bit 4 es el boton.
+B 0x84D0 
+B 0x84D0 Cada jugador es una ficha: J1 en 0x940B y J2 en 0x9425. El codigo la lleva en IX (el que juega) y en IY (el otro):
+B 0x84D0   -7 bit 0, parado contra el lado inclinado de la pista   -6 vueltas que dura el freno de cada bote   -5 alterna al ir sin fuerzas
+B 0x84D0   -4 pasos que lleva de salto   -3 punteria (0 a 50, empieza en 25)
+B 0x84D0   -2 el mando: bits 0 a 3 direccion, 4 boton recien pulsado, 5 suelta de frente, 6 acaba de coger o soltar, 7 boton ya atendido
+B 0x84D0   -1 hacia donde mira
+B 0x84D0    0 estado: bit 0 en el aire, 1 bajando, 2 botando parado, 3 al caer seran dobles, 4 tiene el balon, 5 mate, 6 mate de espaldas,
+B 0x84D0      7 suelta en dos tiempos
+B 0x84D0   +1 bit 0 ataca a la derecha (J1), 1 y 2 girandose para tirar, 3 ya no puede coger el balon en este salto, 4 ha pasado de campo,
+B 0x84D0      5 pegado al otro, 6 balon a mano, 7 salto corto
+B 0x84D0   +2 Y, +3 X en el suelo   +4 Y, +5 X en el aire   +6 paso de la carrera, +7 su dibujo   +8 pasos que quedan de subida
+B 0x84D0   +9 cuenta del cansancio   +0A fuerzas (0 a 22)   +0B personales
+B 0x84D0   +0C canastas intentadas, +0D metidas   +0E tiros libres, +0F metidos   +10 rebotes   +11 triples, +12 metidos
+B 0x84D0 
+B 0x84D0 La jugada (0x93EB): bit 0 alguien tiene el balon, 1 tiro en el aire, 2 cayendo por la red, 3 rebotando en el aro, 4 suelto
+B 0x84D0 por el suelo, 5 recien cogido, 6 acaba de botar, 7 es de J1.
+L 0x84D0 entrada
+L 0x84D3 j_redes
+L 0x84D6 j_balon
+L 0x84D9 j_suelta_el_tiro
+L 0x84DC j_canasta
+L 0x84DF j_piensa_el_msx
+L 0x84E2 j_en_el_aire
+L 0x84E5 j_boton
+L 0x84E8 arranca Prepara la memoria y la pantalla y pasa a la presentacion
+C 0x84E8 trae los dibujos del menu a 0xE740 y pone los mandos de fabrica
+C 0x84EB 0xC9 es un ret: que la biblioteca no borre la pantalla de carga
+C 0x84ED encima del call que la limpia
+C 0x84F0 interrupcion propia, impresion propia y RAM en la pagina 1
+C 0x84F3 y el call vuelve a su sitio
+C 0x84F8 la musica del menu
+C 0x84FE 0: que se repita
+C 0x8502 empieza a sonar
+C 0x8505 la presentacion se mueve hasta que se pulsa una tecla
+L 0x8508 al_menu Aqui se vuelve al acabar un partido
+C 0x8508 la musica del menu otra vez
+C 0x8515 el menu: vuelve cuando se elige 1 o 2 jugadores
+C 0x8518 una lista de musica vacia: en el partido no hay
+C 0x8521 la tecla de pausa que se eligio
+C 0x8524 dentro de la comparacion de 0x8679
+C 0x8527 partido nuevo
+L 0x852C repite_el_mate
+C 0x852D que se vuelvan a oir los botes
+C 0x8530 la repeticion, ampliada
+C 0x8533 y repinta la pista
+L 0x8538 saca_otra_vez Tras una falta, una canasta o el descanso
+C 0x8538 coloca a cada uno
+C 0x853B pista limpia
+C 0x853E pinta a los dos y el balon
+C 0x8541 los nombres
+C 0x8544 la cortina que trae la pantalla
+L 0x8547 arranca_el_reloj
+C 0x8547 en los tiros libres
+C 0x854A el reloj no corre
+C 0x854E la grabacion de la repeticion, vacia
+C 0x8551 el MSX elige a donde ira
+B 0x8554 LA VUELTA DEL PARTIDO. No espera a nada: va tan deprisa como puede el Z80.
+L 0x8554 vuelta
+C 0x8554 pista limpia en la copia de la pantalla
+C 0x8557 el publico salta si hay canasta
+C 0x855A mueve el balon
+C 0x8560 el balon ya no esta "recien cogido"
+C 0x8565 lee los mandos (y piensa el MSX)
+C 0x8568 primero J1
+C 0x8570 lo mueve
+C 0x8573 y despues J2
+C 0x857E apunta la vuelta para la repeticion
+C 0x8581 pinta canastas, balon y jugadores, de atras adelante
+C 0x8584 el tiempo
+C 0x8587 de la copia a la VRAM
+C 0x858A la tecla de pausa
+C 0x858D SHIFT, CTRL y ESC a la vez
+C 0x8590 dejan el partido
+C 0x8593 se acabo el tiempo
+C 0x8597 al descanso o al final
+C 0x859A hay algo pitado
+C 0x859D no: otra vuelta
+C 0x85A1 si: el reloj se para
+C 0x85A4 las vueltas que quedan de aviso
+C 0x85A8 ya se ha visto: a sacar
+C 0x85AE en la primera de las 20
+C 0x85B0 se escribe el aviso
+C 0x85B3 rojo
+C 0x85B8 fila 20, columna 1: el lado de J1
+C 0x85BB que se ha pitado
+C 0x85BE lo recuerda la cortina
+C 0x85C2 bit 7: a J1
+C 0x85C6 columna 20: el de J2
+C 0x85C8 donde escribe la biblioteca
+C 0x85CB los avisos, uno detras de otro
+C 0x85CF el numero de aviso
+L 0x85D2 salta_avisos
+C 0x85D4 cada uno acaba en 0xFF
+C 0x85DA lo escribe
+C 0x85E0 el numero, sin el bit de quien
+C 0x85E2 el publico, mas lento
+C 0x85E4 4 es canasta
+C 0x85E9 si no lo es, no hay repeticion que valga
+C 0x85EE velocidad del ruido
+C 0x85F1 en el canal B
+C 0x85F7 el pitido de las faltas
+C 0x85FE la canasta no deja oir los botes
+C 0x8603 el ruido del publico
+C 0x8609 suena
+L 0x860F aviso_visto
+C 0x860F se ha visto un mate
+C 0x8613 se repite
+C 0x8616 tiros libres pendientes
+C 0x861A ninguno
+C 0x861F uno menos
+C 0x8628 el que se acaba de tirar
+C 0x862D ha entrado
+C 0x8631 coloca para el segundo
+L 0x863A fallo_el_primero
+C 0x863A el fallo quita el segundo: es la regla del uno mas uno
+L 0x863E mira_expulsados
+C 0x863E cinco personales de J1
+C 0x8643 fuera
+C 0x8645 o cinco de J2
+C 0x864A nadie: se sigue
+L 0x864D expulsado
+C 0x864D no habra mas partes
+C 0x8652 0xFF: por personales
+L 0x8657 fin_de_parte
+C 0x865B el cartel y las estadisticas
+C 0x865E el reloj, a 5:00
+C 0x8661 partes que quedan
+C 0x8668 ninguna: al menu
+C 0x866B 22: en el descanso se recuperan las fuerzas
+C 0x8673 empieza la segunda parte
+L 0x8676 mira_la_pausa
+C 0x8676 la tecla apretada (fila x 8 + bit)
+C 0x8679 el 6, o la que se haya elegido (se escribe aqui)
+C 0x867C para el reloj
+C 0x867F espera otra tecla
+C 0x8682 y lo echa a andar
+L 0x8685 mira_si_abandona Vuelve con Z si estan apretadas las tres teclas
+C 0x8685 SHIFT
+C 0x868B CTRL
+C 0x8691 ESC
+V 0x8696 orden_del_msx La ultima orden que ha dado el MSX
+V 0x8697 descanso_del_msx Vueltas que le quedan de descansar con el balon
+V 0x8698 cuenta_reflejos
+V 0x8699 giro_del_mate Hacia donde se girara el MSX en el proximo mate
+V 0x869A destino_y El sitio desde el que tirara si J1 le tapa el aro
+V 0x869B destino_x
+D 0x8696 0x869C vars_del_msx Lo que recuerda el MSX
+B 0x869C EL MSX JUEGA. Solo lo hace en partidas de un jugador: 0x8716 decide una orden de mando por vuelta, con las mismas reglas y las
+B 0x869C mismas teclas que una persona.
+L 0x869C prepara_al_msx Al empezar cada jugada
+C 0x869C sin orden y sin descanso
+C 0x86A2 el nivel: 0 novato, 1 amateur, 2 NBA
+C 0x86A9 4 menos el nivel
+C 0x86AB 3, 2 o 1: las vueltas que tarda en reaccionar
+C 0x86AC dentro de la comparacion de 0x88D6
+C 0x86AF al azar
+C 0x86B4 0: se colgara mirando a la derecha
+C 0x86BA 1: hacia arriba
+C 0x86BE 2: a la izquierda
+C 0x86C2 3: hacia abajo
+C 0x86C5 el giro del proximo mate
+L 0x86D0 elige_destino Un punto al azar desde el que tirar
+C 0x86D0 el registro R hace de dado
+C 0x86D2 100 de cada 128
+C 0x86D5 la Y, entre 70 y 101
+C 0x86DB casi siempre, en toda la pista
+C 0x86DD si no, lejos de J1
+C 0x86E0 J1 esta mas abajo
+C 0x86E3 la Y, entre 70 y 77
+C 0x86E8 J1 esta mas arriba: entre 94 y 103
+L 0x86EE sortea_destino
+C 0x86EE un numero al azar entre DE y HL
+C 0x86F3 par: los jugadores se mueven de dos en dos lineas
+C 0x86F9 la X, desde 24
+C 0x86FE o desde 10
+L 0x8701 sortea_destino_x
+C 0x8701 hasta 34
+L 0x870E piensa_el_msx Deja en 0xAC4E la orden de esta vuelta
+C 0x870E IX, el MSX; IY, J1
+C 0x8716 en los tiros libres
+C 0x871C no le toca tirar
+C 0x8722 ya ha saltado
+C 0x8728 el boton: salta
+L 0x872D msx_en_juego
+C 0x872D hay algo pitado
+C 0x8733 a J1: no hace nada
+C 0x8738 o no es canasta
+C 0x873B ha metido el: a X = 100, Y = 84
+C 0x8746 se va para alla
+L 0x8749 msx_jugando
+C 0x8749 sin el balon
+C 0x874D a defender
+C 0x8750 en el suelo
+C 0x8756 en pleno mate
+C 0x875A gira hacia donde le toco
+C 0x8760 en el salto de un tiro
+C 0x8766 lejos de la canasta
+C 0x876D una de cada dos veces
+L 0x8776 msx_suelta
+C 0x8776 cuando empieza a bajar
+C 0x877A el boton: tira
+L 0x877F msx_quieto
+L 0x8783 msx_con_balon
+C 0x8783 le queda descanso
+L 0x878F msx_mira_fuerzas
+C 0x878F sus fuerzas
+C 0x8792 con cuatro o mas ataca
+C 0x8797 sin ellas, se para un rato al azar
+C 0x8799 3 a 15
+C 0x879E y el doble, mas las fuerzas que tenga
+L 0x87A2 msx_descansa Quieto, dando la espalda a J1 para que no se lo quite
+C 0x87A5 distancia en Y
+C 0x87A8 E = 1: J1 esta por encima
+L 0x87AF msx_mide_y
+C 0x87AF lejos: ni se mueve
+C 0x87B6 distancia en X
+C 0x87BB D = 1: J1 esta a la izquierda
+L 0x87C2 msx_mide_x
+C 0x87C2 lejos
+C 0x87C6 casi encima: se tapa de arriba o de abajo
+C 0x87CC hacia donde mira
+C 0x87CF J1 esta a la derecha
+C 0x87D1 ya mira a la derecha
+C 0x87D5 boton y derecha: se gira
+L 0x87DA msx_gira_izquierda
+C 0x87DA ya mira a la izquierda
+C 0x87DE boton e izquierda
+L 0x87E3 msx_gira_vertical
+C 0x87E8 J1 esta por debajo
+C 0x87EA ya mira abajo
+C 0x87EF boton y abajo
+L 0x87F4 msx_gira_arriba
+C 0x87F9 boton y arriba
+L 0x87FE msx_ataca
+C 0x8801 mirando a la izquierda, su canasta
+C 0x8807 si no iba hacia la derecha
+C 0x880E se gira hacia ella
+L 0x8813 msx_elige_sitio
+C 0x8813 debajo del aro: X = 7, Y = 84
+C 0x8819 ha llegado
+C 0x8820 el boton: mate
+L 0x8825 msx_mira_el_aro
+C 0x8825 cuanto se acerca J1 al aro
+C 0x882E lejos: esta libre
+C 0x8836 y a que altura
+C 0x8839 entre 81 y 87 lo tapa
+C 0x8841 entonces tirara desde el destino al azar
+L 0x8844 msx_mira_si_llega
+C 0x8844 el margen: 3, 2 o 1 segun el nivel
+C 0x8848 el novato se conforma con menos precision
+L 0x884F msx_llega_y
+C 0x884F su Y menos la del destino
+C 0x8853 aun no
+C 0x8858 y la X
+C 0x8862 ya: el siguiente sera otro
+C 0x8865 el boton: salta
+L 0x8869 msx_camina
+C 0x8869 rodea a J1
+C 0x886F esta en el punto exacto: salta
+L 0x8873 msx_defiende
+C 0x8873 donde esta el balon en el suelo
+C 0x8879 cae por la red: nada que hacer
+C 0x887E suelto por el suelo: a por el
+C 0x8882 en el aro: al rebote
+C 0x8886 no hay tiro
+C 0x888A y si lo hay, es suyo
+L 0x888C msx_al_rebote
+C 0x888C a menos de cuatro pasos del balon
+L 0x8896 msx_rebote_cerca
+C 0x889A salta hacia el
+L 0x889F msx_persigue
+C 0x889F el balon a mano
+C 0x88A3 el boton: lo coge o lo roba
+C 0x88A7 hacia donde ir
+C 0x88AD si se ha quedado sobre el punto
+C 0x88B0 baila un paso
+L 0x88BE msx_roba
+C 0x88C4 con el balon a mano, ademas el boton
+L 0x88C6 msx_reflejos El nivel es esto: cada cuantas vueltas cambia de idea
+C 0x88CA si alguien lleva el balon
+C 0x88D2 cuenta de una en una
+C 0x88D6 hasta 3, 2 o 1, segun el nivel (se escribe aqui)
+L 0x88DB msx_repite
+C 0x88DF toca pensar: la orden nueva
+C 0x88E2 no toca: repite la anterior
+L 0x88E5 msx_ordena
+C 0x88E5 el boton hay que soltarlo entre dos pulsaciones
+L 0x88ED msx_guarda_orden
+C 0x88ED el mando de J2
+L 0x88F4 rodea_a_j1 HL, el destino; lo cambia si J1 esta en medio
+C 0x88F4 a cuanto se aparta
+C 0x88F6 cerca de la banda de abajo
+C 0x88FD o J1 arriba
+C 0x8902 se aparta mas
+L 0x8906 rodea_mide
+C 0x8909 J1 no esta entre los dos
+C 0x890C recto
+C 0x8917 lo mismo por el otro lado
+C 0x891A recto
+C 0x891E a que distancia
+C 0x891F lejos: se prepara
+C 0x8922 cerca: quien esta mas arriba
+L 0x892F rodea_lado
+C 0x8932 y por que lado queda el destino
+L 0x8938 rodea_decide
+C 0x893B lados distintos: recto
+C 0x893E arriba y a la derecha
+C 0x8941 abajo y a la derecha
+L 0x8944 rodea_lejos
+C 0x8947 distancia de J1 a la linea del destino
+L 0x894F rodea_lejos_y
+C 0x8952 no estorba
+C 0x8957 el destino se corre lo que falte
+L 0x895E rodea_corre
+L 0x8963 persigue_el_balon Como defiende: HL, donde esta el balon
+C 0x8965 J1 no lo lleva
+C 0x896B y si lo lleva, le da mas sitio
+C 0x896D distancia en X
+L 0x8977 persigue_mide
+C 0x8979 lejos: recto al balon
+C 0x897C la Y de J1
+C 0x897F entre 16
+C 0x8989 J1 no lleva el balon
+C 0x898F J1 mira de lado
+C 0x8995 J1 mira arriba o abajo
+C 0x8999 hacia arriba
+C 0x899F se pone dos lineas mas abajo
+C 0x89A3 si no esta ya encima
+C 0x89A8 abajo
+C 0x89AA cuanto se separa en X
+L 0x89AE persigue_separa
+L 0x89B3 persigue_arriba
+C 0x89BA dos lineas mas arriba
+L 0x89BE persigue_arriba_cerca
+L 0x89CE persigue_de_lado
+C 0x89CE distancia en Y
+L 0x89D8 persigue_mide_y
+C 0x89DB lejos: recto
+C 0x89DF a que altura lleva el balon
+L 0x89EA persigue_altura
+C 0x89F1 a la misma
+C 0x89F4 baja un paso
+L 0x89F8 persigue_esquiva
+L 0x8A01 camina_hacia Devuelve en A la direccion para ir a HL
+C 0x8A01 misma Y: nada en vertical
+C 0x8A09 1: arriba
+C 0x8A0C 3: abajo
+L 0x8A0E camina_hacia_x
+C 0x8A12 misma X
+C 0x8A15 0x0C: derecha
+C 0x8A19 4: izquierda
+L 0x8A1B camina_junta
+C 0x8A1C si choca con el lado inclinado
+C 0x8A21 solo sube o baja
+B 0x8A23 EL BALON. Suelto, en el aire o en el aro se mueve aqui, una vez por vuelta; cuando lo lleva alguien, en 0x9DC2.
+L 0x8A23 mueve_el_balon
+C 0x8A26 lo lleva alguien
+C 0x8A2A cae por la red
+C 0x8A2E un tiro
+C 0x8A32 en el aro
+C 0x8A36 quieto del todo
+C 0x8A3A suelto por el suelo: bota cada vez menos
+C 0x8A3E esta subiendo
+C 0x8A47 cae seis lineas por vuelta
+C 0x8A4C hasta el suelo
+C 0x8A57 y vuelve a subir
+C 0x8A5B el ruido del bote
+L 0x8A5E se_para
+C 0x8A5E el balon, muerto en el suelo
+L 0x8A67 bota_hacia_arriba
+C 0x8A6A ha llegado arriba
+C 0x8A6F sube seis lineas
+L 0x8A76 bota_menos
+C 0x8A76 el techo del bote baja seis lineas
+C 0x8A7B ya no da para otro
+C 0x8A83 a caer
+L 0x8A89 rebota_en_el_aro
+L 0x8A8E vuela
+C 0x8A8F el vuelo usa los registros de repuesto
+L 0x8A95 mira_quien_alcanza El dibujito del balon que se enciende al lado del nombre de quien lo tiene a mano
+C 0x8A9D fila 18, columna 6: J1
+C 0x8AAB fila 18, columna 25: J2
+L 0x8AAE mira_si_alcanza
+C 0x8AAF el acarreo dice si llega
+C 0x8AB2 el dibujo del balon
+C 0x8AB5 bit 6 de la ficha: con el boton lo coge
+C 0x8ABF el dibujo en blanco
+L 0x8AC2 pinta_aviso_balon
+C 0x8ACA ocho lineas
+C 0x8AD0 por un caracter
+C 0x8AD5 amarillo sobre negro
+B 0x8ADD Lo pinta la lista de 0x94B0 cuando toca por profundidad: primero la sombra y luego el balon.
+L 0x8ADD pinta_el_balon
+C 0x8ADD donde esta en el suelo
+C 0x8AE1 la sombra, cuatro lineas mas arriba de su punto
+C 0x8AE7 el dibujo de la sombra
+C 0x8AEF botando, a su altura
+C 0x8AF5 en el aire
+L 0x8AFC pinta_balon_en_el_aire
+C 0x8B03 el dibujo del balon
+C 0x8B0B ha acabado el vuelo o el baile en el aro
+C 0x8B13 no
+C 0x8B18 que era
+C 0x8B1D un tiro: ahora se decide
+C 0x8B1F salia del aro
+C 0x8B21 queda suelto por el suelo
+L 0x8B26 empieza_a_botar
+C 0x8B26 donde esta ahora
+C 0x8B2B el primer bote sube hasta seis lineas menos
+C 0x8B2F empieza cayendo
+B 0x8B32 ENTRA O NO ENTRA. Se decide cuando el balon llega al aro, con lo que se apunto al soltarlo (0x90EF):
+B 0x8B32   dificultad = distancia x 50 / 70  +  paso x 35 / 8  +  (22 - fuerzas) x 10 / 23  +  (50 - punteria) x 5 / 50
+B 0x8B32   entra si  dificultad x (4 + un numero al azar de 0 a 15)  no llega a 256.
+B 0x8B32 Con dificultad 13 o menos entra siempre; con 64 o mas, nunca. Las divisiones son enteras.
+L 0x8B32 entra_o_no
+C 0x8B32 la distancia al aro
+C 0x8B35 por 50
+C 0x8B3D entre 70
+C 0x8B44 en que paso del salto se solto: 1 el mejor, 8 el peor
+C 0x8B47 por 35
+C 0x8B4F entre 8
+C 0x8B55 se suma
+C 0x8B57 las fuerzas que tenia
+C 0x8B5A por 10
+C 0x8B5D las que le faltaban para 22
+C 0x8B66 entre 23
+C 0x8B6C se suma
+C 0x8B6E la punteria
+C 0x8B71 por 5
+C 0x8B74 lo que le faltaba para 50
+C 0x8B7D entre 50
+C 0x8B83 la dificultad
+C 0x8B84 el registro R hace de dado
+C 0x8B86 de 4 a 19
+C 0x8B8B multiplica; el acarreo dice si pasa de 255
+C 0x8B8E y con el, el bit 0 de C: fallo
+C 0x8B93 de quien es el tiro
+C 0x8B95 IX, el que ha tirado
+L 0x8BA7 apunta_el_tiro
+C 0x8BA7 cuanto valia
+C 0x8BAE un triple mas intentado
+C 0x8BB1 ha fallado
+C 0x8BB5 y metido
+L 0x8BBA apunta_tiro_libre
+C 0x8BBE tiros libres
+L 0x8BCA apunta_canasta
+C 0x8BCA canastas de dos (las metidas, en 0x8C16)
+L 0x8BCD decide_el_tiro
+C 0x8BCF ha entrado
+C 0x8BD4 deja de volar
+C 0x8BD6 y baila en el aro
+C 0x8BDB fallar quita dos de punteria
+L 0x8BE3 quita_punteria
+C 0x8BE6 y le da una al otro
+C 0x8BE9 hasta 50
+L 0x8BF1 acaba_el_fallo
+C 0x8BF1 el golpe en el aro
+C 0x8BF4 no era un tiro libre
+C 0x8BF9 lo era: el balon es del otro, como en un FUERA
+L 0x8BFE ruido_del_bote
+C 0x8BFE callado
+C 0x8C04 velocidad
+C 0x8C07 en el canal B
+C 0x8C0D el ruido del bote
+L 0x8C16 canasta IX, el que la mete
+C 0x8C19 las de dos (y los mates)
+C 0x8C1D una metida mas
+L 0x8C20 celebra
+C 0x8C23 deja de volar
+C 0x8C25 y cae por la red
+C 0x8C2A los dibujos de la red moviendose
+C 0x8C31 la punteria
+C 0x8C34 dos mas por meterla
+C 0x8C36 hasta 50
+L 0x8C3C da_punteria
+C 0x8C42 y una menos para el otro
+L 0x8C48 ruido_de_la_red
+C 0x8C48 el mate ya tiene su ruido
+C 0x8C4D a toda velocidad
+C 0x8C57 el balon por la red
+B 0x8C60 Lo pinta la lista de 0x94B0, a la altura de la linea 83.
+L 0x8C60 pinta_las_redes
+C 0x8C60 linea 24, X = 4: la de la izquierda
+C 0x8C63 a quien le suma: J2
+C 0x8C6D X = 112: la de la derecha
+C 0x8C70 a J1
+L 0x8C77 pinta_una_red
+C 0x8C7C hay canasta
+C 0x8C7E la red en reposo
+C 0x8C82 de quien es
+C 0x8C84 su canasta
+C 0x8C8C no es esta
+C 0x8C8E el dibujo que toca
+C 0x8C92 el siguiente, para la proxima vuelta
+C 0x8C96 0xFF: la red ha acabado
+C 0x8C9A el balon sale por debajo
+C 0x8C9D a 42 lineas
+C 0x8CA5 y empieza cayendo
+C 0x8CAA ya no hay canasta
+C 0x8CAC y si balon suelto
+C 0x8CB1 la pudieron pitar
+C 0x8CBA la falta es de quien ha metido: no vale
+L 0x8CC2 suma_los_puntos
+C 0x8CC2 1, 2 o 3
+C 0x8CC6 al marcador
+C 0x8CC8 en la repeticion
+C 0x8CCC no se escribe
+C 0x8CCF el aviso CANASTA
+L 0x8CD4 red_con_balon
+C 0x8CDA el balon, a 34 lineas
+C 0x8CE5 la red con el balon saliendo
+L 0x8CE7 dibuja_la_red
+C 0x8CEB la de la derecha
+C 0x8CEF son los cinco dibujos siguientes
+B 0x8CF7 QUIEN LLEGA AL BALON. Acarreo si IX lo tiene a mano: en el suelo por delante de donde mira; en el aire, ademas, a la altura
+B 0x8CF7 de las manos.
+L 0x8CF7 alcanza_el_balon
+C 0x8CFC recien cogido
+C 0x8CFE solo quien lo lleva
+C 0x8D00 lo lleva alguien
+C 0x8D04 cae por la red
+L 0x8D08 alcanza_quien_lleva
+C 0x8D0E si
+L 0x8D10 alcanza_suelto
+C 0x8D12 es un tiro
+C 0x8D18 las manos, 26 lineas por encima de los pies
+C 0x8D1A si no ha saltado
+L 0x8D22 alcanza_botando
+C 0x8D24 parado en el suelo
+C 0x8D26 botando, y el ha saltado
+L 0x8D2C alcanza_con_salto
+C 0x8D2C 30 lineas por encima
+L 0x8D2E alcanza_en_el_aire
+C 0x8D2E a la altura del balon
+L 0x8D33 alcanza_al_rival
+C 0x8D38 lo lleva el mismo
+C 0x8D3C el otro ha saltado con el
+C 0x8D42 a su altura
+L 0x8D45 alcanza_los_dos
+C 0x8D47 primero, en el suelo
+C 0x8D4C lejos
+C 0x8D53 y despues, en el aire
+L 0x8D5F alcanza_corrige
+C 0x8D5F el otro no ha saltado
+C 0x8D66 el de abajo llega peor
+C 0x8D6B el doble de lejos
+L 0x8D72 alcanza_en_el_suelo
+C 0x8D72 el punto del suelo sobre el que esta
+L 0x8D7D alcanza_delante
+C 0x8D80 mira arriba o abajo
+C 0x8D86 de lado: hasta ocho pasos
+C 0x8D8A el otro no lo lleva
+C 0x8D90 y si lo lleva
+C 0x8D92 depende de como se miren
+C 0x8D9A los dos de lado
+C 0x8DA2 de frente
+L 0x8DAB alcanza_misma_mano
+L 0x8DB4 alcanza_a_uno_vertical
+L 0x8DC0 alcanza_compara_x
+C 0x8DC3 mira a la izquierda
+C 0x8DC7 se cambian los papeles
+L 0x8DCB alcanza_x
+C 0x8DCE fuera de alcance
+C 0x8DD0 y menos de cinco lineas de diferencia
+L 0x8DD6 alcanza_mirando_vertical
+C 0x8DD9 el otro no lo lleva
+C 0x8DDF lo lleva de lado
+L 0x8DF0 alcanza_vertical_a_vertical
+C 0x8DF0 lo lleva mirando arriba
+C 0x8DF6 lo lleva mirando abajo
+C 0x8E05 J1 llega un poco menos
+L 0x8E0E alcanza_a_uno_de_espaldas
+L 0x8E27 alcanza_corrige_lado
+L 0x8E30 alcanza_a_uno_de_lado
+L 0x8E37 alcanza_hacia_abajo
+L 0x8E40 alcanza_hacia_arriba
+L 0x8E44 alcanza_compara_y
+C 0x8E47 fuera de alcance
+C 0x8E4B y la X
+L 0x8E57 alcanza_y_x
+B 0x8E5A EL BOTON. Con el balon, salta para tirar; con el balon a mano, lo coge (o lo roba); pegado al que lo lleva, lo empuja (personal);
+B 0x8E5A y si no, salta.
+L 0x8E5A boton
+C 0x8E5A atendido
+C 0x8E5E lo lleva el
+C 0x8E65 lo tiene a mano
+C 0x8E6C y puede cogerlo
+L 0x8E73 coge_el_balon
+C 0x8E76 venia del aro
+C 0x8E7A un rebote mas
+L 0x8E7D se_lo_lleva
+C 0x8E81 cogido, y recien cogido
+C 0x8E83 de J1
+C 0x8E89 el bit 7
+L 0x8E8B suyo
+C 0x8E8F el vuelo se acabo
+C 0x8E92 el otro deja de tenerlo
+C 0x8E9E suyo
+C 0x8EA2 y del otro, no
+C 0x8EA6 el campo atras empieza de cero
+C 0x8EAA ni dobles
+C 0x8EAE ni tiro a medias
+C 0x8EBE las piernas quietas
+C 0x8EC2 se lo ha quitado al otro
+C 0x8EC6 lo ha cogido en el aire
+C 0x8ECC a que altura estaba
+C 0x8ED4 bajo: se agacha a por el
+C 0x8ED8 alto: lo coge estirandose
+L 0x8EEA le_corta_el_mate
+C 0x8EEA el otro estaba en pleno mate
+C 0x8EEE ya no
+C 0x8EF5 y cae
+C 0x8EF9 sin repeticion
+L 0x8F00 empuja_o_salta
+C 0x8F00 el otro no tiene el balon
+C 0x8F06 o no estan pegados
+C 0x8F0C personal
+L 0x8F0F salta_con_balon
+C 0x8F0F si cae con el, dobles
+C 0x8F1A el mate: Y entre 80 y 90
+C 0x8F23 J1
+C 0x8F29 J2: X menor de 13
+L 0x8F2F mate_de_j1
+C 0x8F2F J1: X de 104 en adelante
+L 0x8F33 tiene_fuerzas_para_el_mate
+C 0x8F36 hacen falta tres
+C 0x8F3A a machacar
+C 0x8F3E el mate no puede ser dobles
+C 0x8F42 sube nueve pasos
+C 0x8F44 en los tiros libres y con algo pitado
+C 0x8F4A no se repite
+C 0x8F4C se repetira al acabar
+L 0x8F51 salto_normal
+C 0x8F51 las fuerzas
+C 0x8F54 sube cuatro pasos
+L 0x8F59 salto_corto
+C 0x8F59 sin fuerzas, dos
+C 0x8F5B y el balon se suelta solo
+L 0x8F5F despega
+C 0x8F62 en el aire
+C 0x8F66 ningun paso todavia
+C 0x8F6A sale de donde esta
+L 0x8F76 en_el_aire Una vuelta de salto
+C 0x8F76 un paso mas
+C 0x8F79 en el aire tambien se gira
+C 0x8F7C ya baja
+C 0x8F83 saltar cansa: dos veces por paso
+C 0x8F89 no es un mate
+C 0x8F8F mira arriba o abajo
+C 0x8F95 de cara
+C 0x8F99 el lado del aro de J1
+C 0x8FA1 el de J2
+L 0x8FA3 mate_mira_adonde
+C 0x8FAB de espaldas al aro
+L 0x8FAF mate_vuela
+C 0x8FB2 hacia la linea 84, la del aro
+C 0x8FB9 de dos en dos lineas
+L 0x8FBF mate_corrige_y
+L 0x8FC3 mate_hacia_el_aro
+C 0x8FC3 el de J2, en X = 9
+C 0x8FCB el de J1, en X = 107
+L 0x8FCD mate_corrige_x
+C 0x8FD5 un paso a la derecha
+L 0x8FDA mate_a_la_izquierda
+L 0x8FDD mate_avanza
+C 0x8FE3 si se lleva por delante al otro, es personal suya
+L 0x8FE6 sube
+C 0x8FE9 cuatro lineas por paso
+C 0x8FEE los pasos de subida
+C 0x8FF3 a bajar
+C 0x8FF7 sin balon
+C 0x8FFD el salto corto
+C 0x9003 suelta el balon el solo
+L 0x9009 sigue_en_el_aire
+C 0x900D el mate no se suelta a mano
+C 0x900E la suelta ya ha empezado
+L 0x9019 mira_que_hace_en_el_aire
+C 0x901F en este salto ya no
+C 0x9027 hay un tiro
+C 0x902B y es suyo: no se lo puede coger a si mismo
+L 0x9034 coge_en_el_aire
+C 0x9034 el balon a mano: lo coge sin pulsar (tapon o rebote)
+L 0x9041 tira
+C 0x9041 ya esta de cara al aro
+C 0x9047 girandose
+C 0x904D hasta que no se pulsa el boton, nada
+C 0x9055 J1
+C 0x905B J2, a menos de 20 del fondo
+L 0x9061 tira_j1
+C 0x9061 J1, de 96 en adelante
+L 0x9065 tira_de_lejos
+C 0x906B mirando arriba o abajo, suelta en dos tiempos
+L 0x907A tira_girandose
+L 0x907E gira_hacia_el_aro
+C 0x9087 mira arriba o abajo
+C 0x908B ya mira a la izquierda, la canasta de J2
+C 0x908F primero, media vuelta
+L 0x9096 mira_a_la_izquierda
+L 0x909D mira_a_la_derecha
+L 0x90A4 gira_hacia_el_aro_j1
+C 0x90A8 ya mira a la derecha
+L 0x90B3 debajo_del_aro
+L 0x90B7 gira_debajo
+C 0x90BD pegado a la canasta hay que mirar a la linea 84
+C 0x90C1 desde arriba, hacia abajo
+L 0x90C9 gira_debajo_de_lado
+L 0x90D3 pon_mirada
+L 0x90D9 mira_abajo
+L 0x90E0 mira_arriba
+L 0x90E7 gira_debajo_por_abajo
+B 0x90EF SUELTA EL BALON. Apunta con que tira: 0x8B32 lo decidira cuando llegue al aro.
+L 0x90EF suelta_el_tiro
+C 0x90EF un tiro en el aire
+C 0x90F7 de J1
+L 0x90F9 tiro_en_el_aire
+C 0x90FC ya no lo tiene
+C 0x9100 ni sera dobles
+C 0x9108 cuanto vale, segun donde este
+C 0x910B la punteria
+C 0x9111 las fuerzas
+C 0x9117 el paso del salto
+C 0x911C cuantos lleva
+C 0x9121 5, 4, 3, 2, 1, 6, 7 y 8: el mejor es el quinto
+C 0x9125 la distancia en Y a la linea 88
+L 0x912E mide_la_distancia
+C 0x912F y la distancia en X al fondo
+C 0x9138 el de la derecha: 116 menos la X
+L 0x913C junta_la_distancia
+C 0x913D la media de las dos
+C 0x9142 el balon sale de las manos
+C 0x9148 26 lineas por encima de los pies
+C 0x9152 segun hacia donde mire
+L 0x915E suelta_hacia_la_izquierda
+L 0x9165 suelta_dos_mas
+L 0x9167 suelta_desde
+C 0x916A la sombra, a sus pies
+C 0x9170 los brazos arriba
+C 0x9174 no se le puede pitar campo atras
+L 0x9179 baja
+C 0x917F todavia puede tirar o coger
+C 0x9185 cuatro lineas por paso
+C 0x918A aun no ha llegado al suelo
+C 0x918E en el suelo: del salto no queda nada
+C 0x91A2 ha caido con el balon
+C 0x91AB en los tiros libres se perdona
+C 0x91B0 1: DOBLES
+B 0x91B5 COLOCA A LOS JUGADORES segun lo que se haya pitado (0x9400).
+L 0x91B5 coloca
+C 0x91B5 sin tiros libres
+C 0x91B9 sin vuelo
+C 0x91C0 J1 ataca a la derecha
+C 0x91C3 J1 mira a la derecha
+C 0x91C9 J2 mira a la izquierda
+C 0x91CF si no hay nada pitado
+C 0x91D5 saque: J1 en X = 16, Y = 84
+C 0x91DB J2 en X = 100
+C 0x91E0 el balon en el centro, X = 62
+C 0x91E5 a 38 lineas
+C 0x91EA y cae botando
+C 0x91ED suelto
+C 0x91F2 no lo tiene nadie
+L 0x91FE coloca_tras_un_aviso
+C 0x91FF que ha sido
+C 0x9201 personal
+C 0x9206 dos tiros libres
+C 0x9209 con las fuerzas a tope
+L 0x9211 coloca_tiro_libre
+C 0x9211 de quien fue la falta
+C 0x9215 J1 aparte, en X = 200 (fuera de la vista)
+C 0x921B J2 tira desde X = 24
+L 0x921F tira_j1_los_libres
+C 0x921F J1 tira desde X = 92
+C 0x9225 y J2, fuera de la vista
+L 0x9229 coloca_saque
+C 0x9229 la hizo J1: saca J2
+C 0x922D J1 en X = 54
+C 0x9233 J2 en X = 100
+L 0x9235 saca_j2
+C 0x923C el balon, de J2
+C 0x9245 cogido
+L 0x9249 saca_j1
+C 0x9249 J1 en X = 16
+C 0x924F J2 en X = 62
+L 0x9251 coloca_con_j1
+C 0x9258 el balon, de J1
+C 0x9261 cogido y de J1
+L 0x9263 con_balon
+C 0x9266 el balon, en sus manos
+L 0x9269 a_jugar
+C 0x926A nada pitado
+C 0x9270 las barras de fuerza
+L 0x9273 partido_a_cero
+C 0x9273 de aqui en adelante, 79 bytes a cero: jugada, fichas y puntos
+C 0x9280 dos partes
+C 0x9285 fuerzas a tope
+C 0x928D la punteria, a la mitad
+L 0x9295 reloj_a_cinco
+C 0x9295 el tiempo del principio, 5:00
+C 0x92A4 y parado
+L 0x92A7 partido_nuevo
+L 0x92AA pinta_todo
+C 0x92AA negro
+C 0x92AF borra la pantalla
+C 0x92B2 cada uno a su sitio
+C 0x92B5 los marcadores de abajo
+C 0x92B8 columna 1: las fuerzas de J1
+C 0x92BD y 20: las de J2
+C 0x92CA fila 17, columna 14
+C 0x92CD TIME
+C 0x92D3 el tiempo
+C 0x92D6 las personales
+C 0x92D9 los puntos
+C 0x92DC los nombres
+C 0x92DF la pista
+C 0x92E2 los jugadores
+C 0x92E5 a la VRAM
+C 0x92E8 la raya de debajo de la pista
+L 0x92EA raya_de_abajo
+C 0x92EB columna a columna
+C 0x92F1 la primera linea de la fila 15
+C 0x92F8 blanca entera
+C 0x92FE los colores, por franjas: la grada
+C 0x9304 negro sobre blanco
+C 0x9309 los anuncios
+C 0x930F negro sobre amarillo
+C 0x9314 el suelo
+C 0x931A negro sobre cian
+C 0x931F y la fila de abajo, blanco sobre negro
+B 0x9327 UN BIT ESTROPEADO EN ESTA CINTA. Aqui hay C1 AD A0 y en las otras seis ediciones comparadas (la de FERPECT, la [a], las dos
+B 0x9327 inglesas, la de Imagine y la del Multi Sports) hay C3 AD A0: jp 0xA0AD, que colorea la fila y vuelve. Con el C1 no vuelve bien:
+B 0x9327 el pop bc se lleva la direccion de vuelta, sigue por colorea_las_fuerzas y el ret salta a donde diga la pila vacia.
+C 0x9327 deberia ser jp 0xA0AD (0xC3 en vez de 0xC1); asi tira la direccion de vuelta
+L 0x932A colorea_las_fuerzas
+C 0x932A once columnas
+L 0x932C colorea_una_columna
+C 0x932F de izquierda a derecha
+C 0x9334 la sexta linea del caracter
+C 0x9338 fila 16 de la tabla de colores
+C 0x933D cian sobre negro
+C 0x9343 dos lineas
+D 0x9348 0x934D rotulo_time TIME
+D 0x934D 0x9376 resto_tabla Resto de una version anterior de la tabla que sigue: sus saltos caen a mitad de instruccion
+B 0x9376 La segunda tabla de saltos: asi se llaman unas a otras las partes del programa, que se ensamblaron por separado.
+L 0x9376 s_letra
+L 0x9379 s_escribe_el_tiempo
+L 0x937C s_reloj_en_marcha
+L 0x937F s_reloj_parado
+L 0x9382 s_lee_los_mandos
+L 0x9385 s_pinta_por_orden
+L 0x9388 s_vuela
+L 0x938B s_choca_en_el_mate
+L 0x938E s_gira_en_el_aire
+L 0x9391 s_cuanto_vale
+L 0x9394 s_busca_el_dibujo
+L 0x9397 s_escribe_en
+L 0x939A s_escribe_seguido
+L 0x939D s_pinta_fuerzas
+L 0x93A0 s_descansa No la usa nadie: a 0x9E82 se llega desde 0x9C80
+L 0x93A3 s_se_cansa
+L 0x93A6 s_escribe_nombres
+L 0x93A9 s_escribe_personales
+L 0x93AC s_escribe_puntos
+L 0x93AF s_tres_cifras
+L 0x93B2 s_pita
+L 0x93B5 s_rebota
+L 0x93B8 s_empuja
+L 0x93BB s_mueve_jugador
+L 0x93BE s_lleva_el_balon
+L 0x93C1 s_dos_cifras
+L 0x93C4 s_pinta_j1
+L 0x93C7 s_pinta_j2
+V 0x93D1 en_repeticion
+V 0x93D2 nivel 0 novato, 1 amateur, 2 NBA
+V 0x93D3 repeticion 2 hay un mate que repetir, 1 se ha acabado
+V 0x93D4 puntero_repeticion
+V 0x93D6 tiros_libres Bits 0 a 2, los que quedan; bit 7, de quien fue la falta
+V 0x93D7 partes
+V 0x93D8 sin_botes Con otro ruido sonando, los botes callan
+V 0x93D9 valor_del_tiro 1, 2 o 3
+V 0x93DA dibujo_de_la_red
+V 0x93E5 fin_del_tiempo 1 se acabo, 0xFF expulsado
+V 0x93E6 interrupciones Cincuenta hacen un segundo
+V 0x93E7 minutos
+V 0x93E8 decenas
+V 0x93E9 segundos
+V 0x93EA contra_el_msx
+V 0x93EB jugada
+V 0x93EC media_subida
+V 0x93ED altura_del_vuelo
+V 0x93EF pasos_del_vuelo
+V 0x93F0 techo_del_bote
+V 0x93F1 balon_y Y en el aire
+V 0x93F3 balon_suelo Y y X de su sombra
+V 0x93F4 balon_suelo_x
+V 0x93F5 vuelo Bit 0 empezado, 1 acabado, 2 ya encima del aro, 6 y 7 variantes
+V 0x9400 pitado Bits 0 a 2: 1 dobles, 2 personal, 3 fuera, 4 canasta, 5 campo atras; bit 7, lo hizo J1
+V 0x9401 puntos_j1
+V 0x9402 puntos_j2
+V 0x9408 punteria_j1
+V 0x9409 mando_j1
+V 0x940A mira_j1
+V 0x940B estado_j1
+V 0x940C lado_j1
+V 0x940D pos_j1
+V 0x940E x_j1
+V 0x9415 fuerzas_j1
+V 0x9416 personales_j1
+V 0x9422 punteria_j2
+V 0x9423 mando_j2
+V 0x9424 mira_j2
+V 0x9425 estado_j2
+V 0x9426 lado_j2
+V 0x9427 pos_j2
+V 0x9428 x_j2
+V 0x942F fuerzas_j2
+V 0x9430 personales_j2
+V 0x944D tiro_punteria
+V 0x944E tiro_fuerzas
+V 0x944F tiro_distancia
+V 0x9450 tiro_paso
+V 0x9451 cuenta_aviso
+D 0x93CA 0x93DC vars_varias Variables sueltas
+D 0x93DC 0x93E0 red_dibujos Los tres dibujos de la red moviendose
+D 0x93E0 0x93E5 reloj_inicial Fin, interrupciones y las tres cifras de 5:00
+D 0x93E5 0x943A vars_partido Reloj, jugada, balon y fichas de los dos jugadores; de 0x93EB a 0x9439 es lo que se graba para repetir
+D 0x943A 0x9442 paso_a_dificultad Cuanto cuesta segun el paso del salto en el que se suelta (1 el mejor)
+D 0x9442 0x9446 carrera Los cuatro pasos de correr (con el balon, tres dibujos mas alla)
+D 0x9446 0x944A bote_parado Los cuatro pasos de botar parado
+D 0x944A 0x944D alto_de_la_cabeza Cuanto sube la cabeza en cada dibujo de la carrera
+D 0x944D 0x9452 vars_tiro Con que se tiro, y la cuenta del aviso
+D 0x9452 0x945E nombre_j1 El rotulo de J1, con sitio para nueve letras
+D 0x945E 0x946A nombre_j2 El de J2: MARTIN F. es el nombre que se pone al MSX
+D 0x946A 0x94A7 avisos DOBLES, PERSONAL, FUERA, CANASTA y CAMPO ATRAS
+D 0x94A7 0x94B0 dibujos_con_bote Los dibujos en los que el balon toca el suelo
+B 0x94B0 PINTA POR ORDEN. Mete en una lista las redes, el balon y los jugadores con su Y, la ordena de menor a mayor y pinta: asi lo que
+B 0x94B0 esta mas cerca tapa a lo que esta mas lejos.
+L 0x94B0 pinta_por_orden
+C 0x94B0 la lista
+C 0x94B3 las redes, en la linea 83
+C 0x94BB el balon solo va aparte
+C 0x94C0 si nadie lo lleva
+C 0x94C2 ni cae por la red
+C 0x94C6 donde esta en el suelo
+L 0x94CF apunta_jugadores
+C 0x94CF los pies de J1
+C 0x94D8 los de J2
+C 0x94E1 el final de la lista
+C 0x94E3 una pasada
+L 0x94E5 ordena
+L 0x94E9 ordena_uno
+C 0x94E9 la Y de este
+C 0x94ED fin
+C 0x94EF y la del siguiente
+C 0x94F2 estan bien
+C 0x94F7 al reves
+C 0x94FA no hay siguiente
+C 0x94FD se cambian
+C 0x9503 con su rutina
+C 0x951C hara falta otra pasada
+L 0x951D ordena_siguiente
+L 0x9525 pinta_la_lista
+C 0x9525 hasta que no se cambie nada
+L 0x952A pinta_el_siguiente
+C 0x952B se acabo
+C 0x952D que rutina lo pinta
+C 0x9534 la llama
+L 0x953B llama_a_hl
+L 0x953C apunta_en_la_lista
+B 0x9543 LOS MANDOS. El boton solo cuenta al pulsarlo: mientras siga apretado, el bit 7 de la ficha lo anula.
+L 0x9543 lee_los_mandos
+C 0x9543 los dos teclados
+C 0x9546 lo que hacia J1
+C 0x954A lo que hace
+C 0x954D no pulsa
+C 0x9551 ya pulsaba
+C 0x9557 no vuelve a contar
+L 0x9559 mando_de_j1
+C 0x955C en partidas de uno
+C 0x9560 a J2 lo lleva el MSX
+C 0x9563 lo mismo con J2
+L 0x9576 mando_de_j2
+C 0x9579 en los tiros libres
+C 0x957E solo vale el boton
+L 0x958F pinta_j2
+L 0x9599 pinta_j1
+L 0x95A1 pinta_un_jugador IX, su ficha
+C 0x95A1 machacando
+C 0x95A8 soltando de frente o de espaldas
+C 0x95B6 acaba de coger el balon o de soltarlo
+C 0x95BD en el aire
+C 0x95C4 sin balon
+C 0x95C6 los pasos de la carrera
+C 0x95CC quieto
+C 0x95D0 no lleva el balon
+C 0x95D6 bota parado: otra carrera
+L 0x95E3 pinta_corriendo
+C 0x95E6 estaba botando parado
+C 0x95F0 retoma la carrera
+L 0x95F3 siguiente_paso
+C 0x95F4 cuatro pasos y vuelta
+C 0x95FD el dibujo de este paso
+C 0x9602 cuanto sube la cabeza
+C 0x9610 parado, siempre igual
+L 0x9612 pinta_cuerpo_y_cabeza
+C 0x9619 el cuerpo
+C 0x9621 las cabezas, segun hacia donde mire
+C 0x9623 de lado
+C 0x9629 de frente o de espaldas
+L 0x9633 cabeza_de_lado
+L 0x9639 cabeza_siguiente
+L 0x963B cabeza_de_quien
+C 0x963B J1 y J2 solo se distinguen en la cabeza
+L 0x9642 cabeza_con_balon
+C 0x9646 con el balon, si tiene al otro cerca lo mira
+C 0x964C busca el dibujo
+C 0x964F lo pinta
+L 0x9652 pinta_el_cuerpo
+C 0x9658 28 lineas por encima de los pies
+C 0x9660 el paso de la carrera
+C 0x9665 con balon, tres dibujos mas alla
+L 0x9667 cuerpo_de_lado
+C 0x9667 de lado
+C 0x966D de frente
+L 0x9677 cuerpo_a_la_derecha
+L 0x967D cuerpo_siguiente
+L 0x967F pinta_y_mira_si_bota
+C 0x968E los dibujos con el balon en el suelo
+L 0x9691 busca_bote
+C 0x9693 en este no
+C 0x9698 acaba de botar
+C 0x96A0 frena tres vueltas
+C 0x96A4 el ruido
+L 0x96BC mira_al_rival Devuelve en A la cabeza
+C 0x96BC botando parado, no
+C 0x96C2 a que lado esta el otro
+C 0x96C8 de perfil hacia la izquierda
+C 0x96CE o hacia la derecha
+L 0x96D3 mira_al_rival_x
+C 0x96D3 a mas de seis pasos
+C 0x96D5 no lo mira
+L 0x96E1 mira_al_rival_y
+C 0x96E1 o a mas de diez lineas
+C 0x96EB la cabeza de J1
+L 0x96EC mira_al_rival_gira
+C 0x96ED ya miraba hacia alli
+L 0x96F6 mira_al_rival_de_frente
+C 0x9701 la cabeza de J1, un paso a la izquierda
+L 0x9703 no_lo_mira
+L 0x9705 pinta_en_el_aire
+C 0x9705 el orden cambia para que la cabeza no tape los brazos
+L 0x9718 cabeza_en_el_aire
+C 0x971F 37 lineas por encima
+C 0x9722 la de lado
+L 0x9732 cabeza_en_el_aire_vertical
+L 0x973A cabeza_en_el_aire_siguiente
+L 0x973C cabeza_en_el_aire_de_quien
+L 0x974C cuerpo_despues
+L 0x9753 cuerpo_en_el_aire
+C 0x975A 36 lineas por encima
+C 0x9761 con los brazos arriba
+C 0x9765 con el balon en las manos
+L 0x9766 cuerpo_en_el_aire_adonde
+C 0x9774 mirando a la derecha va un paso mas alla
+L 0x9777 cuerpo_en_el_aire_vertical
+L 0x9781 pinta_cuerpo_en_el_aire
+B 0x978A LA SUELTA DE FRENTE Y DE ESPALDAS: dos dibujos de cuerpo entero, el brazo con el balon y el brazo ya vacio.
+L 0x978A pinta_la_suelta
+C 0x9794 J1 va dos pasos a la izquierda
+L 0x979C suelta_dibujo
+C 0x979F por cual va
+C 0x97A2 los dibujos 0x36 a 0x3D
+C 0x97A8 mira abajo
+L 0x97AC suelta_de_quien
+C 0x97B2 los de J1
+L 0x97B4 suelta_pinta
+C 0x97C2 ya se ha visto el segundo
+C 0x97C8 en el primero sale el balon
+B 0x97CB EL MATE. Entra siempre: ni 0x8B32 lo mira ni hay azar. El balon cae cuando el jugador llega a la altura del aro.
+L 0x97CB mate_de_espaldas
+C 0x97CD aun no esta arriba
+C 0x97D0 lo hunde
+L 0x97D6 hunde_el_balon
+C 0x97DD de J1
+L 0x97DF hunde
+C 0x97E2 si ya habian pitado algo
+C 0x97E8 no vale
+C 0x97EA una canasta de dos intentada
+C 0x97ED y vale dos
+L 0x97EF hunde_valor
+C 0x97F2 canasta
+L 0x97F5 pinta_el_mate
+C 0x97FC 36 lineas por encima y un paso a la izquierda
+C 0x9802 los de espaldas al aro
+L 0x980B mate_que_paso
+C 0x980B ya baja
+C 0x9812 el balon ya cae por la red
+L 0x9822 mate_de_cara
+C 0x9822 subiendo
+C 0x9824 todavia es un salto normal
+L 0x9829 mate_se_descuelga
+C 0x9829 a bajar
+C 0x982D y nada de volver a coger el balon
+C 0x9831 ni lo tiene
+C 0x9839 el balon, en X = 8
+C 0x9842 o en X = 116
+L 0x9844 mate_deja_el_balon
+C 0x9847 a la altura del aro
+C 0x9853 el ruido de la red
+L 0x986C mate_al_aro
+C 0x9870 a 29 lineas entra
+L 0x9875 mate_dibujo
+C 0x9875 los dibujos 0x30 a 0x35
+C 0x987A de lado
+C 0x9880 mirando arriba o abajo hay cuatro mas para cada uno
+L 0x9892 mate_de_j1_vertical
+L 0x9897 mate_de_j2_vertical
+L 0x98A4 mate_de_lado
+L 0x98AD mate_pinta
+B 0x98B3 LA PERSONAL. IX empuja a IY y lo mueve dos lineas o un paso.
+L 0x98B3 empuja
+C 0x98BC hacia donde mira
+C 0x98C3 hacia arriba
+C 0x98C9 hacia abajo
+L 0x98CB empuja_de_lado
+C 0x98CF hacia la izquierda
+C 0x98D5 o hacia la derecha
+L 0x98D9 choca_en_el_mate Machacando: si se lleva al otro por delante, lo empuja
+L 0x98EB choca_x
+C 0x98EB a mas de seis pasos
+L 0x98F4 choca_y
+C 0x98F4 o a tres lineas
+L 0x98F7 desplaza Mueve a IY y pita personal de IX
+C 0x9904 2: PERSONAL
+C 0x990A el otro esta en el aire
+C 0x990F o quieto
+C 0x9916 si no, sigue corriendo hacia donde mira
+B 0x9919 PITA. E dice que: 1 dobles, 2 personal, 3 fuera, 4 canasta (0x44), 5 campo atras; IX, quien.
+L 0x9919 pita
+C 0x991C ya habian pitado otra cosa
+C 0x9924 bit 7: J1
+L 0x9926 pita_apunta
+C 0x992A el aviso dura 20 vueltas
+C 0x9932 no es personal
+C 0x9938 cinco como mucho
+C 0x993B una mas
+C 0x9942 y al marcador
+B 0x994A GIRARSE EN EL AIRE. Un cuarto de vuelta por paso: de izquierda a derecha se pasa por arriba o por abajo.
+L 0x994A gira_en_el_aire
+C 0x994F si se esta girando para tirar, no manda el jugador
+C 0x9959 la direccion que se aprieta
+C 0x995E ninguna
+C 0x9962 hacia arriba o abajo
+C 0x9966 ya mira de lado
+C 0x9968 pide la derecha
+L 0x9970 gira_desde_un_lado
+C 0x9976 ya miraba a la izquierda
+L 0x9977 cara_abajo
+L 0x9980 gira_hacia_la_derecha
+C 0x9982 ya miraba a la derecha
+L 0x9983 cara_arriba
+L 0x998C gira_en_vertical
+L 0x9996 gira_desde_vertical
+C 0x999C ya miraba arriba
+L 0x999D cara_a_la_derecha
+C 0x99A6 mirando a su canasta ya no es de espaldas
+L 0x99AB gira_hacia_abajo
+L 0x99AE cara_a_la_izquierda
+B 0x99BC CUANTO VALE. Un tiro libre, 1. De campo, 3; o 2 si la Y esta entre 72 y 101 y la X, para J1, es de 88 en adelante, o de 82 a 87
+B 0x99BC dentro del arco (Y de 76 a 93; o, por encima, X de 86). Para J2 es casi lo mismo en espejo: X menor de 30, de 30 a 35 en el arco y, por
+B 0x99BC encima de el, hasta 33 (a J1 se le piden dos pasos mas).
+L 0x99BC cuanto_vale
+C 0x99BF un tiro libre vale 1
+C 0x99C4 de momento, tres
+C 0x99C9 por encima de la linea
+C 0x99CD o por debajo
+C 0x99D1 la distancia a su canasta
+C 0x99DA J1: lejos
+C 0x99DE cerca: dos
+C 0x99E2 en la curva depende de la Y
+L 0x99F0 vale_dos
+L 0x99F2 vale_eso
+L 0x99F7 curva_de_j1
+L 0x99FD cuanto_vale_j2
+C 0x99FD J2: lejos
+C 0x9A01 cerca
+C 0x9A05 en la curva
+L 0x9A15 curva_de_j2
+B 0x9A1B EL VUELO DEL TIRO. En el suelo, la sombra va en linea recta (Bresenham) hasta el aro; el balon sube segun la tabla de 0x9B69 la
+B 0x9A1B primera mitad y la lee al reves en la segunda, y ademas se ajusta para acabar justo a la altura del aro.
+L 0x9A1B vuela_el_tiro
+C 0x9A1F ya esta en marcha
+C 0x9A25 empieza
+C 0x9A2E la tabla de subida
+C 0x9A3A desde que altura sale
+C 0x9A40 lo que le falta hasta la linea 30, la del aro
+C 0x9A46 sale de mas arriba
+L 0x9A4A tiro_altura
+C 0x9A4D el aro: Y = 84, X = 5 x 2
+C 0x9A56 el de la derecha, X = 57 x 2
+L 0x9A58 tiro_distancia_x
+C 0x9A59 la X va de dos en dos
+C 0x9A5C hacia la derecha
+C 0x9A62 o hacia la izquierda
+L 0x9A64 tiro_distancia_y
+C 0x9A67 hacia abajo
+C 0x9A6D o hacia arriba
+L 0x9A6F tiro_el_mas_largo
+C 0x9A6F y la Y tambien
+C 0x9A73 los pasos son los de la distancia mayor
+L 0x9A77 tiro_pasos
+C 0x9A7A la mitad, subiendo
+C 0x9A7F prepara la recta y da el primer paso
+L 0x9A84 tiro_en_marcha
+C 0x9A84 aun no ha llegado
+C 0x9A8A sobre el aro: cae hacia dentro
+L 0x9A95 tiro_cae
+C 0x9A9F cuatro lineas
+C 0x9AA7 y se decide si entra
+L 0x9AAC tiro_un_paso
+C 0x9AAC el siguiente punto de la recta
+L 0x9AAF tiro_sube
+C 0x9AAF lo que sube en este paso
+C 0x9AB6 ya se han acabado los de subir
+L 0x9AC0 tiro_baja
+C 0x9AC0 bajando, la tabla al reves
+L 0x9AC1 tiro_ajusta
+C 0x9AC1 por donde va
+C 0x9AC7 la X del balon, la de la sombra
+C 0x9ACB los pasos que lleva
+C 0x9AD1 lo que sale mas bajo que el aro
+C 0x9AD7 por los pasos
+C 0x9ADF y entre los que son: el ajuste
+C 0x9AE8 en contra si salio de mas arriba
+L 0x9AEC tiro_pon_altura
+C 0x9AF1 y menos lo de la tabla
+L 0x9AF6 recta Bresenham: B, C los dos lados; el mayor manda
+L 0x9B00 recta_tumbada
+C 0x9B01 ni un paso: ya esta encima
+L 0x9B08 recta_empieza
+L 0x9B0B recta_paso
+L 0x9B11 recta_diagonal
+L 0x9B18 recta_recto
+L 0x9B1C recta_mueve
+C 0x9B1D mueve la X de la sombra
+C 0x9B25 y la Y
+C 0x9B2D y se guarda todo para el siguiente
+L 0x9B47 recta_acaba
+L 0x9B4C recta_sigue Recupera la recta donde se quedo
+D 0x9B69 0x9B89 subida_del_tiro Cuantas lineas sube en cada paso (se lee restando desde el punto de salida)
+D 0x9B89 0x9B9F rebote_0 Los cuatro bailes del aro: por vuelta, cuanto se mueve en Y, en X y en altura; 0xFF, fin
+D 0x9B9F 0x9BBB rebote_1
+D 0x9BBB 0x9BD7 rebote_2
+D 0x9BD7 0x9BF6 rebote_3
+F 0x9B89 3
+F 0x9B9F 3
+F 0x9BBB 3
+F 0x9BD7 3
+B 0x9BF6 EL ARO. Un tiro fallado sigue uno de cuatro recorridos al azar, hacia arriba, hacia abajo o recto.
+L 0x9BF6 rebota
+C 0x9BFA ya esta en marcha
+C 0x9C01 empezado, y sin moverse en Y
+C 0x9C05 un numero para el lado
+C 0x9C09 y otro para el recorrido
+C 0x9C0C uno de cuatro
+L 0x9C22 rebote_elegido
+C 0x9C25 una de cada cuatro veces
+C 0x9C28 rebota recto
+C 0x9C2A las demas, tambien en Y
+C 0x9C2E y la mitad de ellas
+C 0x9C32 al reves
+L 0x9C36 rebote_paso
+C 0x9C39 en los tiros libres se mueve siempre
+L 0x9C45 rebote_y
+L 0x9C4E rebote_mueve_y
+L 0x9C54 rebote_x
+C 0x9C55 en que aro
+L 0x9C5F rebote_mueve_x
+C 0x9C6A la altura
+C 0x9C74 el siguiente
+C 0x9C76 queda mas
+C 0x9C77 se acabo: a caer
+L 0x9C7C sin_mando
+C 0x9C80 quieto, recupera fuerzas
+B 0x9C83 MUEVE A UN JUGADOR (IX). La direccion lo hace correr y el boton salta o coge.
+B 0x9C83 Con el balon, correr no lo gira (asi se protege de espaldas); se gira apretando a la vez el boton y una direccion.
+L 0x9C83 mueve_jugador
+C 0x9C87 en el aire
+C 0x9C8E lo que pide
+C 0x9C93 nada
+C 0x9C98 el boton solo
+C 0x9C9D no lleva el balon
+C 0x9CA3 con el balon y sin el boton
+C 0x9CA5 corre sin girarse
+C 0x9CA7 con el boton, se gira hacia alli
+C 0x9CA9 pero si ya miraba hacia alli, salta
+L 0x9CB1 mueve_sin_balon
+C 0x9CB1 sin balon, el boton con direccion tambien salta
+L 0x9CB6 se_gira
+C 0x9CB6 mira hacia donde va
+L 0x9CB9 corre
+C 0x9CBA donde esta
+C 0x9CC0 y el otro
+C 0x9CCC arriba o abajo
+C 0x9CCF hacia abajo
+C 0x9CD1 hacia arriba: hasta la linea 65
+C 0x9CD7 el otro, delante
+L 0x9CDD sube_mira_al_otro
+C 0x9CE1 si estan pegados
+C 0x9CE9 no se mueve
+L 0x9CF3 sube_una
+C 0x9CF3 una linea
+C 0x9CF4 y otra, si no lo frenan el cansancio o el bote
+L 0x9CFC baja_por_la_pista
+C 0x9CFC hacia abajo, hasta la 110
+L 0x9D06 baja_mira_al_otro
+L 0x9D1C baja_una
+L 0x9D23 mira_los_lados
+C 0x9D23 el lado izquierdo es inclinado
+C 0x9D27 un paso cada cuatro lineas
+C 0x9D2C hasta donde llega a esta altura
+C 0x9D2E se ha salido
+C 0x9D32 aun cabe
+C 0x9D35 en el borde solo puede ir a la derecha
+L 0x9D3B mira_el_derecho
+C 0x9D3D 115 menos eso
+C 0x9D40 cabe
+C 0x9D4B en el borde solo puede ir a la izquierda
+L 0x9D4F corre_de_lado
+C 0x9D53 no se mueve de lado
+C 0x9D59 hacia la derecha
+C 0x9D5B el borde lo para
+L 0x9D6D izquierda_mira_al_otro
+C 0x9D78 pegado a el
+L 0x9D82 izquierda_una
+C 0x9D82 un paso, que son dos pixeles
+L 0x9D8B a_la_derecha
+L 0x9D9D derecha_mira_al_otro
+L 0x9DB2 derecha_una
+L 0x9DB9 ya_se_ha_movido
+C 0x9DBF correr cansa
+B 0x9DC2 EL BALON VA CON QUIEN LO LLEVA, por delante de donde mira. De aqui salen el FUERA y el CAMPO ATRAS.
+L 0x9DC2 lleva_el_balon
+C 0x9DCC no lo lleva
+C 0x9DD6 a la izquierda, en su misma X
+C 0x9DD9 a la derecha, nueve pasos mas alla
+L 0x9DDE lleva_vertical
+C 0x9DE0 hacia abajo, dos lineas
+C 0x9DE4 hacia arriba, dos menos
+L 0x9DEA lleva_y
+L 0x9DED pon_el_balon
+C 0x9DF0 la linea de arriba
+C 0x9DF5 o la de abajo
+L 0x9DF9 balon_fuera
+C 0x9DFF 3: FUERA
+L 0x9E05 mira_campo_atras
+L 0x9E10 campo_atras
+C 0x9E10 ya habia pasado
+C 0x9E19 J1
+C 0x9E1F pasa al llegar a X = 62
+L 0x9E27 pasa_j2
+C 0x9E27 J2, al bajar de 56
+L 0x9E2F vuelve_atras
+C 0x9E35 J1 sigue delante de 62
+L 0x9E3A vuelve_atras_j2
+L 0x9E3D pita_campo_atras
+C 0x9E3D 5: CAMPO ATRAS
+L 0x9E47 da_otro_paso Z: puede dar el segundo paso de la vuelta
+C 0x9E4A le quedan fuerzas
+C 0x9E4D sin ellas, uno si y uno no
+L 0x9E57 frena_el_bote
+C 0x9E5B sin el balon, siempre
+C 0x9E61 entre bote y bote, tambien
+C 0x9E62 acaba de botar: pierde dos segundos pasos
+L 0x9E6F busca_el_dibujo A, su numero; deja la direccion en 0xD09A
+C 0x9E73 la tabla de los dibujos
+C 0x9E7A lo que dice la tabla se suma aqui
+B 0x9E82 LAS FUERZAS: van de 0 a 22 y son la barra de debajo de la pista. Quieto se recupera una cada dos vueltas; corriendo se pierde una
+B 0x9E82 cada ocho, y en el aire cada vuelta cuenta dos.
+L 0x9E82 descansa
+C 0x9E82 en los tiros libres no
+C 0x9E87 ni en la repeticion
+C 0x9E8C ya las tiene todas
+C 0x9E92 una cada dos
+C 0x9E95 la cuenta
+C 0x9E98 el bit 7 dice que venia corriendo
+C 0x9E9C se da la vuelta a la cuenta
+L 0x9EA5 descansa_cuenta
+L 0x9EAB descansa_guarda
+C 0x9EAE aun no
+C 0x9EAF la barra: fila 16, columna 1
+C 0x9EB8 la de J2, en la 20
+L 0x9EBA sube_la_barra
+C 0x9EBD una mas
+C 0x9EC5 dos por caracter
+C 0x9EC8 media casilla
+C 0x9ECF o entera
+L 0x9ED4 se_cansa
+C 0x9EE1 ya no le quedan
+C 0x9EE3 una cada ocho
+C 0x9EED venia de descansar
+L 0x9EF4 se_cansa_cuenta
+L 0x9EFC se_cansa_guarda
+L 0x9F0D baja_la_barra
+C 0x9F10 una menos
+C 0x9F1B la casilla, vacia
+C 0x9F20 o a medias
+L 0x9F25 pinta_fuerzas Las dos barras enteras
+L 0x9F36 pinta_una_barra
+L 0x9F3D pinta_casilla
+L 0x9F43 pinta_media
+L 0x9F48 pon_casilla HL, fila y columna; C, el dibujo
+C 0x9F4E lineas 5 y 6 del caracter
+L 0x9F60 reloj_en_marcha
+C 0x9F60 la segunda llamada de la interrupcion: el reloj
+L 0x9F67 reloj_parado
+C 0x9F67 o un ret
+L 0x9F6D un_ret
+B 0x9F6E EL RELOJ, desde la interrupcion. Cincuenta por segundo: en un MSX de 60 Hz cada parte dura 4:10.
+L 0x9F6E reloj
+C 0x9F6E lo que hacia la biblioteca
+C 0x9F75 cincuenta
+L 0x9F7A reloj_guarda
+C 0x9F7D no ha pasado un segundo
+C 0x9F7E el caracter de antes del 0
+C 0x9F80 las unidades
+C 0x9F86 un 9
+C 0x9F88 y una decena menos
+C 0x9F8C un 5
+C 0x9F8E y un minuto menos
+C 0x9F92 se acabo el tiempo
+C 0x9F97 y el reloj se para
+L 0x9F9A escribe_el_tiempo
+C 0x9F9D acabado, ya no
+C 0x9F9F fila 20, columna 14
+C 0x9FB1 los dos puntos
+L 0x9FC0 escribe_personales Del 1 al 5 para cada uno; las hechas, en rojo
+L 0x9FD4 escribe_cinco
+L 0x9FD8 escribe_una
+C 0x9FDD rojo
+C 0x9FE1 blanco
+L 0x9FE3 color_personal
+L 0x9FF2 escribe_puntos
+C 0x9FF2 fila 18, columna 8
+C 0x9FF8 amarillo
+C 0xA003 columna 27
+L 0xA00E escribe_nombres
+L 0xA01F escribe_en HL, columna y fila; DE, el texto, acabado en 0xFF
+L 0xA022 escribe_seguido
+L 0xA02C dos_cifras
+L 0xA037 cifras_con_ceros
+L 0xA03B tres_cifras Con blancos delante
+L 0xA03D cifras
+C 0xA043 las centenas
+L 0xA049 las_decenas
+L 0xA055 cifra
+L 0xA056 resta_potencia
+L 0xA05F cifra_cero
+L 0xA061 cifra_lista
+L 0xA063 letra Escribe A sin tocar los registros
+D 0xA06F 0xA08C resto_1 Restos: un trozo de la propia rutina, mal alineado; nadie llega aqui
+B 0xA08C La tercera tabla de saltos.
+L 0xA08C t_cortina
+L 0xA08F t_fin_de_parte
+L 0xA092 t_salta_el_publico
+L 0xA095 t_menu
+L 0xA098 t_repeticion
+L 0xA09B t_empieza_a_grabar
+L 0xA09E t_graba
+L 0xA0A1 t_prepara
+D 0xA0A4 0xA0AA hueco_1 Dos entradas de la tabla, vacias
+L 0xA0AA t_multiplica
+L 0xA0AD t_colorea
+L 0xA0B0 multiplica A por C: el acarreo dice si pasa de 255
+C 0xA0B2 ocho bits
+L 0xA0B4 multiplica_bit
+C 0xA0B5 se ha pasado
+C 0xA0BA se suma
+L 0xA0BC multiplica_sigue
+B 0xA0BF LA CORTINA que trae la pantalla al sacar: una banda negra de 17 columnas que cruza la pista; delante de ella queda lo viejo y detras, lo
+B 0xA0BF nuevo. Con el bit 7 de lo pitado va de izquierda a derecha.
+L 0xA0BF cortina
+C 0xA0BF bit 7: hacia que lado
+C 0xA0C3 49 pasos
+L 0xA0C5 cortina_paso
+C 0xA0C5 el borde de delante: tapa una columna de negro y pone debajo el dibujo nuevo
+C 0xA0C8 el de detras: da color a una columna
+C 0xA0CB uno por interrupcion
+L 0xA0D0 cortina_trae
+C 0xA0D0 quince filas
+C 0xA0D8 de izquierda a derecha
+C 0xA0DD ha pasado del borde
+L 0xA0E0 cortina_trae_alreves
+C 0xA0E1 el borde de delante ya ha salido
+L 0xA0E4 cortina_trae_fila
+L 0xA0EF cortina_trae_derecha
+L 0xA0F2 cortina_columna
+C 0xA0F3 la columna
+C 0xA0FB la fila
+C 0xA0FE tabla de colores
+C 0xA103 negro sobre negro: no se ve
+C 0xA10A la primera fila no tiene dibujo
+C 0xA10E la misma casilla, en los patrones
+C 0xA119 de la copia de la pantalla
+C 0xA122 32 bytes por linea
+L 0xA128 cortina_copia
+C 0xA129 las ocho lineas
+L 0xA132 cortina_colorea
+C 0xA132 quince filas
+C 0xA135 todavia no ha entrado
+L 0xA138 cortina_color
+L 0xA145 cortina_color_columna
+C 0xA14B la fila
+C 0xA14E tabla de colores
+C 0xA153 en los carteles, negro sobre amarillo
+C 0xA155 en el descanso
+C 0xA15C la grada: negro sobre blanco
+C 0xA166 el borde de los anuncios
+C 0xA16C el suelo de la pista: negro sobre cian
+C 0xA172 la fila de abajo: blanco sobre negro
+L 0xA176 cortina_cartel
+L 0xA17E cortina_pista
+C 0xA18D los anuncios: negro sobre amarillo
+L 0xA191 cortina_pista_alreves
+L 0xA19B cortina_pon_color
+L 0xA1A1 ocho_veces
+L 0xA1A3 ocho_veces_mas
+B 0xA1AA EL DESCANSO Y EL FINAL: el cartel, los dos jugadores que entran andando y las estadisticas.
+L 0xA1AA pantalla_de_fin
+C 0xA1AD por tiempo
+C 0xA1B1 fila 6, columna 8
+C 0xA1B4 FIN DE JUEGO POR PERSONALES
+L 0xA1BD fin_por_tiempo
+C 0xA1BD fila 7, columna 11
+C 0xA1C0 TIEMPO !!
+L 0xA1C3 cartel
+C 0xA1CE la bocina
+C 0xA1D1 la copia de la pantalla, en blanco
+C 0xA1DE los nombres
+C 0xA1E1 la cortina
+C 0xA1E4 la musica de las estadisticas
+C 0xA1ED los dos jugadores entran
+C 0xA1F0 el color del cuadro de la izquierda
+C 0xA1FB J1
+C 0xA1FF fila 2, columna 6
+C 0xA202 sus numeros
+C 0xA205 y el de la derecha
+C 0xA210 J2
+C 0xA214 fila 9, columna 1
+C 0xA21A el parpadeo, desde el principio
+L 0xA21F espera_tecla_bailando
+C 0xA21F botan parados
+C 0xA225 las teclas
+C 0xA22B hay alguna
+C 0xA22E ninguna
+L 0xA232 parpadea_expulsado
+C 0xA235 por personales
+C 0xA239 una pausa
+L 0xA23E parpadea
+C 0xA241 dieciseis colores
+C 0xA247 el color de la letra
+C 0xA24A EXPULSADO POR PERSONALES
+C 0xA24D debajo de J2
+C 0xA250 quien
+C 0xA257 o de J1
+L 0xA25A parpadea_escribe
+B 0xA25D LAS ESTADISTICAS de un jugador: canastas, personales, tiros libres, rebotes y triples, con su porcentaje.
+L 0xA25D estadisticas
+C 0xA25D siguen botando
+C 0xA265 CANASTAS
+C 0xA26B puntos de relleno
+C 0xA275 metidas
+C 0xA27B la barra
+C 0xA280 intentadas
+C 0xA291 el tanto por ciento
+C 0xA298 PERSONALES
+C 0xA2A5 cuantas
+C 0xA2B4 TIROS LIBRES
+C 0xA2C1 metidos
+C 0xA2CC intentados
+C 0xA2E4 REBOTES
+C 0xA2F1 cuantos
+C 0xA300 TRIPLES
+C 0xA30D metidos
+C 0xA318 intentados
+L 0xA32C puntitos B puntos en cian
+L 0xA337 blancos
+L 0xA339 repite_letra
+L 0xA341 porcentaje B de C, en tanto por ciento
+C 0xA349 ninguno intentado
+C 0xA34E por cien
+C 0xA353 entre los intentados
+L 0xA357 porcentaje_escribe
+C 0xA35A el signo %
+D 0xA362 0xA37B texto_expulsado EXPULSADO POR PERSONALES
+D 0xA37B 0xA3BF texto_fin_personales FIN DE JUEGO POR PERSONALES, con sus marcos en blanco
+D 0xA3BF 0xA3E3 texto_tiempo TIEMPO !!, con sus marcos en blanco
+D 0xA3E3 0xA419 textos_estadisticas CANASTAS, PERSONALES, TIROS LIBRES, REBOTES y TRIPLES
+L 0xA419 entran_los_jugadores
+C 0xA419 J1, en X = 126 y Y = 44
+C 0xA41F J2 sale por el borde izquierdo
+C 0xA425 los dos con el balon
+C 0xA42D J1 anda hacia la izquierda
+C 0xA433 y J2 hacia la derecha
+L 0xA439 andan
+C 0xA43C dos pasos
+C 0xA44C hasta X = 110
+C 0xA450 se giran hacia fuera
+C 0xA45B y se miran
+C 0xA468 y se quedan botando
+L 0xA472 botan_parados
+C 0xA476 lo que hay en la pantalla
+C 0xA479 se borran los dos sitios
+C 0xA485 y se pintan otra vez
+L 0xA493 borra_un_jugador 40 lineas de cinco columnas
+L 0xA49C borra_linea
+L 0xA49E borra_byte
+C 0xA49E con 0xFF en el cartel; el menu escribe aqui un 0
+L 0xA4A8 lee_la_pantalla De la VRAM a la copia
+C 0xA4A8 desde que fila, y un byte mas alla
+C 0xA4AC las direcciones de las lineas
+C 0xA4B0 catorce filas
+L 0xA4B5 lee_una_fila
+C 0xA4BC con el bit 6 el chip no adelanta la lectura: el primer byte de cada fila es el que quedo leido de la anterior
+C 0xA4C7 ocho lineas mas abajo
+L 0xA4CE lee_una_casilla
+L 0xA4D2 lee_un_byte
+C 0xA4E3 menos el primero de todos, que se borra
+L 0xA4E7 pinta_andando
+C 0xA4F0 y se borra para la siguiente
+C 0xA4FD una pausa
+L 0xA502 salta_el_publico
+C 0xA507 solo con una canasta
+C 0xA50A una vuelta si y otra no
+C 0xA510 un numero al azar que luego no se usa
+C 0xA518 linea 8, columna 5
+C 0xA51E y columna 16
+L 0xA521 pinta_publico
+C 0xA525 la grada con los brazos en alto
+C 0xA52B 32 lineas
+L 0xA52D pinta_publico_linea
+C 0xA52F once bytes
+C 0xA532 y a la siguiente
+L 0xA53A prepara
+C 0xA53A borde negro
+C 0xA544 trae los dibujos del menu
+C 0xA547 y las teclas de fabrica
+B 0xA54A EL ROTULO DEL MENU, en cuatro trozos: FERNANDO MARTIN, Executive, VERSION y el margen de abajo.
+L 0xA54A rotulo
+C 0xA54A azul oscuro sobre negro
+C 0xA54F fila 0, columna 1
+C 0xA55B 16 lineas por 30 columnas
+C 0xA56C dos columnas, en rojo claro
+C 0xA574 cian
+C 0xA585 40 lineas
+C 0xA599 los margenes, negro sobre cian
+C 0xA5A9 azul oscuro
+C 0xA5BA 32 lineas
+C 0xA5DE negro sobre cian
+C 0xA5EF ocho lineas
+B 0xA5FD EL MENU
+L 0xA5FD menu
+C 0xA602 borra la pantalla
+C 0xA60A los jugadores se pintan desde la fila 7
+C 0xA60D el fondo de abajo
+L 0xA618 menu_opciones
+C 0xA618 borra el recuadro
+C 0xA631 los dos jugadores que botan a los lados
+C 0xA63C mirando hacia dentro
+C 0xA648 con el balon
+C 0xA654 se borran a negro
+C 0xA65B 1 JUGADOR
+C 0xA65E fila 13, columna 8
+C 0xA664 2 JUGADORES
+L 0xA669 menu_nivel
+C 0xA669 fila 17
+C 0xA66C 3 NIVEL
+C 0xA676 cual
+C 0xA67B NOVATO
+C 0xA680 AMATEUR
+C 0xA683 NBA
+L 0xA686 menu_escribe_nivel
+C 0xA68A 4 CAMBIAR NOMBRES
+C 0xA68F 5 ELEGIR CONTROL
+L 0xA694 menu_espera
+C 0xA694 botan
+C 0xA697 la tecla
+C 0xA69A el 5
+C 0xA69F el 4
+C 0xA6A3 el 3
+C 0xA6A7 el 1, contra el MSX
+C 0xA6AB el 2
+L 0xA6B2 menu_a_jugar
+C 0xA6B6 JUGADOR 2
+C 0xA6BC o MARTIN F.
+L 0xA6BF menu_pon_nombre
+C 0xA6C2 a su rotulo
+C 0xA6C7 los jugadores, otra vez desde la fila 1
+L 0xA6CD menu_cambia_nivel
+C 0xA6D0 0, 1, 2 y vuelta
+L 0xA6D6 menu_guarda_nivel
+C 0xA6D9 una pausa
+L 0xA6E1 menu_nombres
+C 0xA6FA CAMPO IZQUIERDO
+C 0xA709 hasta nueve letras
+C 0xA70F las lee la biblioteca
+C 0xA712 el nombre de J1
+C 0xA718 CAMPO DERECHO
+C 0xA730 el del segundo jugador (contra el MSX no sale)
+L 0xA739 guarda_nombre DE, donde
+L 0xA73E guarda_letra
+L 0xA749 rellena_nombre
+C 0xA749 vacio: se queda el que habia
+C 0xA74C las que faltan
+L 0xA752 rellena_blanco
+L 0xA759 menu_control
+L 0xA75F colorea HL, fila x 8 y columna; B, columnas; C, lineas; A, el color
+C 0xA76F solo la mitad de la rutina de la biblioteca que colorea
+C 0xA772 se cambia un call de dentro
+C 0xA775 y se llama
+C 0xA77B y se deja como estaba
+L 0xA77F botan_en_el_menu
+D 0xA797 0xA7AD texto_jugadores 1 JUGADOR y 2 JUGADORES
+D 0xA7AD 0xA7DA texto_opciones 3 NIVEL, 4 CAMBIAR NOMBRES y 5 ELEGIR CONTROL
+D 0xA7DA 0xA7F2 texto_niveles NOVATO, AMATEUR y NBA
+D 0xA7F2 0xA808 texto_segundo MARTIN F. y JUGADOR 2
+D 0xA808 0xA82C texto_campos CAMPO IZQUIERDO y CAMPO DERECHO
+B 0xA82C LA REPETICION DEL MATE. Con las ultimas catorce vueltas grabadas (79 bytes cada una) vuelve a pintar la jugada y ensenia media pista al
+B 0xA82C doble de tamanio: cada punto, cuatro.
+L 0xA82C repite_ampliado
+C 0xA82C apaga la pantalla
+C 0xA82F la grada, negro sobre blanco
+C 0xA83A los anuncios, sobre amarillo
+C 0xA84E el suelo, sobre cian
+C 0xA840 que mitad
+L 0xA849 repeticion_colores
+C 0xA859 desde la primera grabada
+C 0xA85F guarda la de verdad
+C 0xA862 al final de las grabadas
+C 0xA86A la R, apagada
+C 0xA86E para que no cuente nada
+C 0xA872 quien hizo el mate
+C 0xA87A la mitad izquierda
+C 0xA87F o la derecha
+L 0xA881 repeticion_mitad
+C 0xA881 dentro del ld de 0xA8F8
+C 0xA884 la primera vuelta
+C 0xA890 enciende la pantalla
+L 0xA893 repeticion_bucle
+C 0xA893 1: no quedan
+C 0xA897 una pausa larga
+C 0xA89B la siguiente vuelta
+C 0xA8A4 la R parpadea
+C 0xA8A7 y la ampliacion a la VRAM
+C 0xA8AA la barra espaciadora
+C 0xA8AD la corta
+L 0xA8B5 repeticion_acaba
+C 0xA8B5 la de verdad vuelve a su sitio
+L 0xA8C8 pinta_la_r
+C 0xA8CC una vez si y otra no
+C 0xA8D2 en la esquina de fuera
+L 0xA8DE pinta_la_r_aqui
+C 0xA8DE la R del juego de letras de la BIOS
+C 0xA8E1 fila 8 de la copia
+L 0xA8E8 pinta_la_r_linea
+C 0xA8E9 en negro
+C 0xA8ED 32 bytes por linea
+L 0xA8F4 amplia
+C 0xA8F4 desde la linea 8 de la copia
+C 0xA8F8 la mitad que toque (se escribe aqui)
+L 0xA900 amplia_linea
+C 0xA901 16 bytes de ancho
+L 0xA903 amplia_byte
+C 0xA906 cada bit sale dos veces: medio byte por vuelta
+L 0xA908 amplia_alto
+L 0xA910 amplia_alto_dobla
+C 0xA914 y el otro medio
+L 0xA916 amplia_bajo
+L 0xA91E amplia_bajo_dobla
+C 0xA923 las dos casillas
+C 0xA92E la otra mitad de la linea no se ve
+C 0xA934 dos lineas de pantalla por cada una
+C 0xA937 hasta la 192
+L 0xA93C pon_dos_lineas
+C 0xA93D linea dentro del caracter
+C 0xA941 columna
+C 0xA949 fila
+C 0xA956 dos veces, una debajo de otra
+L 0xA95E empieza_a_grabar
+L 0xA969 graba
+C 0xA96D con algo pitado, no
+C 0xA96E donde toca
+C 0xA972 los 79 bytes de la partida
+C 0xA97A sitio para quince vueltas
+C 0xA97F aun cabe
+C 0xA981 se tira la primera
+C 0xA984 y las demas se corren
+L 0xA98C graba_guarda
+L 0xA991 lee_la_grabacion
+C 0xA99F si queda otra
+C 0xA9A7 no
+L 0xA9AD bocina Al acabar una parte; el altavoz del teclado
+C 0xA9AE 150 medias ondas
+L 0xA9B1 bocina_onda
+C 0xA9B9 700 vueltas
+L 0xA9BC bocina_espera
+D 0xA9C7 0xAA7C resto_2 Restos: 0xA9C7-0xA9E9 es la rutina de grabar de una version anterior y lo demas, trozos de dibujos. Nadie llega aqui
+B 0xAA7C LA MUSICA Y LOS RUIDOS. 0xAA7C pone una musica (0xD098, su lista; 0xAA82, 0 si se repite); 0xAA80, un ruido en el canal C del
+B 0xAA7C PSG (0xD09A, el ruido; 0xAA83, vueltas entre paso y paso).
+B 0xAA7C Una musica es una lista de compases de ocho bytes: la melodia de cada canal (0, callado) y la tabla de volumenes; acaba en FFFF.
+B 0xAA7C Una melodia son notas de tres bytes, duracion en interrupciones y periodo (0, silencio); detras de la ultima va un 0xFF, y la
+B 0xAA7C voz que llega antes al suyo acaba el compas sin tocar esa ultima.
+L 0xAA7C pon_musica
+L 0xAA7E calla_la_musica No la usa nadie
+L 0xAA80 pon_ruido
+V 0xAA82 musica_una_vez
+V 0xAA83 velocidad_del_ruido
+V 0xAA84 ruido_sagrado
+D 0xAA82 0xAA85 vars_ruido
+L 0xAA85 musica_desde_el_principio
+C 0xAA88 que no la pillen a medias
+C 0xAA89 donde empieza la lista
+L 0xAA8C musica_compas
+L 0xAA8F siguiente_compas
+C 0xAA92 las fichas de los tres canales
+L 0xAA98 compas_canal
+C 0xAA98 el volumen, desde el principio
+C 0xAAA0 la melodia de este canal
+C 0xAAA5 si es FFFF
+C 0xAAAA se acaba la lista
+C 0xAAAD una sola vez
+C 0xAAB5 o se repite
+L 0xAABA compas_apunta
+C 0xAAC0 el canal siguiente
+C 0xAAC7 la tabla de volumenes
+C 0xAACA para el proximo compas
+C 0xAAD5 a su sitio
+L 0xAAD7 musica_en_marcha
+C 0xAAD7 toca la musica y los ruidos
+L 0xAADA pon_gancho
+C 0xAADB el mezclador
+C 0xAADD tres tonos, sin ruido
+C 0xAAE6 la primera llamada de la interrupcion
+L 0xAAEB solo_ruidos
+C 0xAAEB solo los ruidos
+L 0xAAF0 empieza_un_ruido
+C 0xAAF0 si suena la melodia del segundo canal
+C 0xAAF5 no se oye el ruido
+C 0xAAF6 ya hay otro
+C 0xAAFC y es de los que no se cortan
+L 0xAB01 ruido_nuevo
+C 0xAB05 donde empieza
+C 0xAB08 en marcha, sin espera
+C 0xAB0E el volumen del segundo canal, por envolvente
+C 0xAB15 el tono del ruido, el mas grave
+L 0xAB1E psg_en_silencio
+D 0xAB23 0xAB28 resto_3 Restos de una version anterior
+B 0xAB28 LA INTERRUPCION: primero la musica, canal a canal, y despues el ruido.
+L 0xAB28 toca_la_musica
+C 0xAB28 las fichas de los canales
+L 0xAB2E toca_un_canal
+C 0xAB2F su melodia
+C 0xAB35 no tiene
+C 0xAB39 lo que le queda a la nota
+L 0xAB44 nota_nueva
+C 0xAB44 la duracion
+C 0xAB49 el volumen vuelve a empezar
+C 0xAB4E el registro del tono
+C 0xAB51 lo escribe
+C 0xAB54 0xFF detras: se acaba el compas
+C 0xAB5A (0xAB21 no lo lee nadie)
+C 0xAB5D el siguiente
+L 0xAB68 nota_guarda
+L 0xAB6E nota_suena
+C 0xAB6E por donde va el volumen
+C 0xAB71 nueve es el ultimo
+L 0xAB78 nota_volumen
+L 0xAB7B canal_siguiente
+L 0xAB83 toca_el_ruido
+C 0xAB83 hay ruido
+C 0xAB88 espera
+L 0xAB93 ruido_paso
+C 0xAB93 las vueltas entre pasos
+C 0xAB9C 0xFF: se acabo
+L 0xABA9 ruido_lee
+C 0xABAA bit 2: con el generador de ruido
+L 0xABB2 ruido_solo_tono
+L 0xABB4 ruido_mezcla
+C 0xABBA el periodo
+C 0xABBF en el segundo canal
+C 0xABC6 los dos bits de arriba
+C 0xABCE y el volumen, en los cuatro altos
+L 0xABD7 ruido_volumen
+L 0xABDB psg_dos_registros
+L 0xABE7 escribe_volumen
+C 0xABE9 el periodo de la nota
+C 0xABED silencio
+C 0xABF2 la tabla de volumenes
+L 0xABFC escribe_registro
+L 0xABFF psg A, el registro; C, el valor
+D 0xAC05 0xAC09 vars_musica
+V 0xAC05 siguiente_en_la_lista
+V 0xAC07 principio_de_la_lista
+D 0xAC09 0xAC21 fichas_canales Tres canales de ocho bytes: paso del volumen, lo que queda de nota, melodia, tabla de volumenes, registro del tono y del volumen
+F 0xAC09 8
+V 0xAC13 melodia_canal_2
+V 0xAC21 ruido_sonando
+V 0xAC22 ruido_espera
+V 0xAC23 ruido_puntero
+D 0xAC21 0xAC25 vars_ruido_2
+D 0xAC25 0xAC44 volumenes Las tres tablas de volumenes que se usan ahora (diez bytes cada una)
+F 0xAC25 10
+B 0xAC44 ELEGIR CONTROL
+L 0xAC44 u_teclas_de_fabrica
+L 0xAC47 u_menu_de_control
+L 0xAC4A u_lee_los_teclados
+V 0xAC4D tecla_j1
+V 0xAC4E tecla_j2
+V 0xAC4F tecla_de_pausa
+D 0xAC4D 0xAC50 vars_mandos Lo que piden J1 y J2, y la tecla de pausa
+L 0xAC50 menu_de_control
+C 0xAC50 borra el recuadro
+L 0xAC69 control_escribe
+C 0xAC69 amarillo
+C 0xAC6E fila 13, columna 10
+C 0xAC71 JUGADOR 1
+C 0xAC7B en blanco o en verde, el elegido
+C 0xAC7F 1 TECLADO
+C 0xAC82 el otro
+C 0xAC87 2 REDEFINIR
+C 0xAC97 JUGADOR 2
+C 0xAC9F 3 TECLADO
+C 0xACA7 4 REDEFINIR
+C 0xACB1 0 MENU
+L 0xACB7 control_espera
+C 0xACB7 espera una tecla
+C 0xACBE el 0: vuelve al menu
+C 0xACC3 solo del 1 al 4
+C 0xACC6 un pitido
+C 0xACCC 1
+C 0xACD0 3
+C 0xACD5 4
+C 0xACD7 2: pregunta las teclas de J1
+C 0xACDC donde se guardan
+L 0xACE8 control_redefine_j2
+L 0xACF9 control_fabrica_j1
+L 0xACFF control_marca_j1
+L 0xAD05 control_fabrica_j2
+L 0xAD0B control_marca_j2
+L 0xAD11 pregunta_teclas A, el numero del jugador
+C 0xAD26 las seis, por preguntar
+C 0xAD33 el titulo
+C 0xAD48 donde se van guardando
+C 0xAD4F los rotulos, seguidos
+C 0xAD52 fila 15, columna 9
+C 0xAD55 ARRIBA
+C 0xAD59 ABAJO
+C 0xAD5D IZQUIERDA
+C 0xAD61 DERECHA
+C 0xAD66 FUNCION
+C 0xAD6A PAUSA
+L 0xAD6D espera_que_suelte
+L 0xAD78 borra_recuadro
+L 0xAD8C pregunta_una
+L 0xAD91 tecla_repetida
+C 0xAD92 el zumbido de tecla ya usada
+L 0xAD97 zumbido_onda
+L 0xAD9E zumbido_espera
+L 0xADAC pregunta_otra_vez
+C 0xADAF espera una tecla
+C 0xADB5 si ya se ha elegido para otra cosa
+C 0xADB8 no vale
+C 0xADD3 se guarda
+C 0xADD7 O.K.
+L 0xADDF pitido
+C 0xADE1 200 medias ondas
+L 0xADE4 pitido_onda
+L 0xADED pitido_espera
+L 0xADF5 espera_tecla_nueva Espera a que no haya ninguna apretada, y luego a que se apriete una
+L 0xAE01 espera_tecla_apretada
+C 0xAE0A el numero de tecla: fila x 8 + bit; las filas 9 y 10 son los joysticks
+D 0xAE0F 0xAE15 teclas_pedidas
+V 0xAE15 j1_de_fabrica
+V 0xAE16 j1_redefinido
+V 0xAE17 j2_de_fabrica
+V 0xAE18 j2_redefinido
+D 0xAE15 0xAE19 vars_control
+L 0xAE19 teclas_de_fabrica
+L 0xAE2B teclas_fabrica_j1
+L 0xAE34 teclas_fabrica_j2
+L 0xAE3D pon_teclas_pedidas
+L 0xAE40 pon_teclas
+C 0xAE40 cinco teclas
+L 0xAE43 pon_una_tecla
+C 0xAE43 donde esta el ld a,n de 0xAF05 que la lee
+C 0xAE4D la tecla, dentro de la instruccion
+C 0xAE52 y la sexta, la de pausa
+D 0xAE57 0xAE5D fabrica_j1 1 arriba, Q abajo, D izquierda, F derecha, Z boton y 6 pausa
+D 0xAE5D 0xAE67 donde_j1 Las cinco instrucciones que las leen
+F 0xAE5D w5
+D 0xAE67 0xAE6D fabrica_j2 Los cursores, RETURN y el 6
+D 0xAE6D 0xAE77 donde_j2
+F 0xAE6D w5
+D 0xAE77 0xAE99 textos_control JUGADOR, TECLADO, REDEFINIR y 0 MENU
+D 0xAE99 0xAEE1 textos_teclas ARRIBA, ABAJO, IZQUIERDA, DERECHA, FUNCION y PAUSA
+D 0xAEE1 0xAEE6 texto_ok O.K.
+L 0xAEE6 escribe_opcion B, el numero; A, si esta elegida
+C 0xAEEC blanco
+C 0xAEEE verde
+L 0xAEF0 escribe_opcion_color
+C 0xAEF4 el numero, por la rutina de imprimir de la BIOS
+L 0xAEFA escribe_en_bios
+L 0xAEFD escribe_bios
+B 0xAF05 LEE LOS DOS MANDOS. Cada numero de tecla esta escrito dentro del codigo: cambiar los controles es cambiarlos aqui. Arriba y abajo a la
+B 0xAF05 vez (o izquierda y derecha) no hacen nada.
+L 0xAF05 lee_los_teclados
+C 0xAF0B E, lo que pide J1
+C 0xAF0D arriba
+C 0xAF14 1
+C 0xAF16 abajo
+C 0xAF1D 3
+C 0xAF23 las dos a la vez
+C 0xAF25 ninguna
+L 0xAF29 lee_izquierda_j1
+C 0xAF29 izquierda
+C 0xAF30 4
+L 0xAF32 lee_derecha_j1
+C 0xAF32 derecha
+C 0xAF39 0x0C
+L 0xAF45 lee_boton_j1
+C 0xAF45 el boton
+C 0xAF4C el bit 4
+L 0xAF4E guarda_mando_j1
+C 0xAF54 lo mismo con J2
+L 0xAF5D lee_abajo_j2
+L 0xAF70 lee_izquierda_j2
+L 0xAF79 lee_derecha_j2
+L 0xAF8C lee_boton_j2
+L 0xAF95 guarda_mando_j2
+D 0xAF9A 0xAFC8 resto_4 Restos: el final de dos versiones anteriores de la rutina y trozos de dibujos
+B 0xAFC8 LOS MARCADORES de debajo de la pista, montados con cuatro dibujos.
+L 0xAFC8 pinta_marcadores
+C 0xAFC8 la lista: columna, fila y dibujo
+C 0xAFCC azul claro sobre negro
+L 0xAFD8 marcador_pieza
+C 0xAFDC 0xFF: ya estan
+C 0xAFDD cual
+C 0xAFE3 los dibujos de los marcadores
+C 0xAFED alto y ancho
+C 0xAFF2 columna
+C 0xAFF5 y fila
+L 0xB004 pinta_pieza
+D 0xB01B 0xB01C resto_5
+B 0xB01C PINTA UN DIBUJO con su mascara en la copia de la pantalla, recortado y corrido 0, 2, 4 o 6 pixeles. 0xD098, linea; 0xD099, X en pasos
+B 0xB01C de dos pixeles; 0xD09A, el dibujo: alto, ancho en bytes (dibujo mas mascara) y, linea a linea, el dibujo y la mascara.
+L 0xB01C pinta
+C 0xB01F alto
+C 0xB021 ancho
+C 0xB02E donde se prepara el recorte
+C 0xB032 solo el dibujo, sin la mascara
+C 0xB034 los pixeles que sobran
+C 0xB03C corrido ocupa una columna mas
+L 0xB03D pinta_medidas
+C 0xB040 la columna
+C 0xB04A la primera linea
+C 0xB055 y la ultima
+L 0xB056 recorta_y
+C 0xB05D empieza por debajo de la pista
+C 0xB061 cabe por arriba
+C 0xB064 no llega a verse
+C 0xB067 lo que se ve
+L 0xB06F recorta_arriba
+C 0xB06F empieza por encima: las lineas que asoman
+L 0xB083 recorta_abajo
+C 0xB08A hasta la linea 112
+L 0xB08F recorta_x
+C 0xB092 desde que columna del dibujo
+C 0xB0A2 empieza fuera
+C 0xB0A7 acaba dentro
+L 0xB0AD recorta_guarda_x
+L 0xB0BA recorta_izquierda
+L 0xB0CA recorta_derecha
+C 0xB0CE hasta la columna 32
+L 0xB0D5 no_se_ve
+C 0xB0D5 ninguna linea
+L 0xB0D9 recortado
+C 0xB0DA corrido
+C 0xB0DC sin correr: se copian las lineas tal cual
+L 0xB0EA prepara_corrido
+C 0xB0EA lo que se corre
+C 0xB0ED la mascara que tapa el hueco: 2 pixeles
+C 0xB0F3 cuatro
+C 0xB0F7 seis
+L 0xB0F9 prepara_anchos
+L 0xB113 prepara_llamada
+C 0xB113 que rutina prepara cada linea
+C 0xB11A las lineas que se salta
+L 0xB12A salta_lineas
+L 0xB130 salta_una_linea
+L 0xB133 prepara_bucle
+C 0xB13B columnas
+C 0xB141 desde cual
+C 0xB152 la primera linea en la copia
+C 0xB15F las lineas
+L 0xB165 pinta_linea
+C 0xB166 trae la linea, corrida o no
+C 0xB169 la direccion de la linea en la copia
+C 0xB173 mas la columna
+C 0xB177 el dibujo preparado
+C 0xB17B columnas (se escribe aqui)
+L 0xB17D pinta_byte
+C 0xB17E la mascara deja el fondo
+C 0xB181 y el dibujo se suma
+L 0xB18E linea_corrida
+C 0xB18E el dibujo
+C 0xB197 mas un byte vacio
+C 0xB19D y la mascara
+C 0xB1A5 mas uno que no tapa
+C 0xB1A8 lo que se corre
+C 0xB1AC dos: solo a la derecha
+C 0xB1AE cuatro o seis: medio byte
+L 0xB1B5 corre_medio_byte
+C 0xB1BB eran cuatro
+L 0xB1BC corre_dos
+C 0xB1BC dos bits
+L 0xB1BE corre_un_bit
+L 0xB1C4 corre_byte
+L 0xB1CD linea_derecha Sin correr
+V 0xB1DC alto_del_dibujo
+V 0xB1DD ancho_del_dibujo
+V 0xB1DE recorte_y
+V 0xB1DF recorte_alto
+V 0xB1E0 recorte_x
+V 0xB1E1 recorte_ancho
+V 0xB1E2 recorte_desde
+D 0xB1DC 0xB1E4 vars_pinta
+D 0xB1E4 0xB1F2 linea_preparada Una linea, con su mascara detras
+L 0xB1F2 pista_limpia
+C 0xB1F2 la pista guardada
+C 0xB1F5 a la copia de la pantalla
+B 0xB1FE DE LA COPIA A LA VRAM: 14 filas de 32 casillas, 3584 bytes. La copia va por lineas de 32 bytes y la VRAM, por casillas de 8.
+L 0xB1FE a_la_pantalla
+C 0xB204 desde la fila 1 (en el menu, desde la 7)
+V 0xB205 fila_de_la_copia
+V 0xB206 fila_de_la_copia_alta
+C 0xB20A catorce filas
+L 0xB20C una_fila
+C 0xB210 la escribe
+C 0xB213 la siguiente, ocho lineas mas abajo
+L 0xB223 manda_una_fila
+C 0xB226 para escribir
+C 0xB231 32 casillas
+L 0xB233 manda_una_casilla
+C 0xB233 sus ocho lineas
+C 0xB237 32 bytes mas alla
+V 0xB214 copia_desde
+D 0xB258 0xB338 lineas La direccion en la copia de la pantalla de cada una de las 112 lineas
+F 0xB258 w8
+D 0xB338 0xB498 publico_de_pie La grada con los brazos en alto, 88 x 32 puntos: se pone dos veces cuando hay canasta
+F 0xB338 11
+D 0xB498 0xC298 pista La pista vacia: 256 x 112 puntos, 32 bytes por linea
+F 0xB498 32
+B 0xC298 Desde aqui, 0xC298-0xD097, va la copia de la pantalla en la que se pinta todo. Lo que hay en la cinta solo sirve antes de empezar: los
+B 0xC298 dibujos y el codigo de la presentacion animada, que la primera pista borra.
+D 0xC298 0xCC56 presentacion_dibujos Quince dibujos: alto, ancho en casillas y los puntos (32 bytes cada linea de casillas)
+D 0xCC56 0xCC76 presentacion_tabla Donde empieza cada dibujo, desde 0xC298; el ultimo no existe
+F 0xCC56 w8
+L 0xCC76 presentacion Hasta que se pulse una tecla: gira el balon y Fernando Martin habla
+C 0xCC76 que se suelte la que hubiera
+L 0xCC7C presentacion_vuelta
+L 0xCC80 presentacion_paso
+C 0xCC83 0xFF: otra vez
+C 0xCC87 rojo sobre negro
+C 0xCC8C arriba a la izquierda: el balon
+C 0xCC92 blanco
+C 0xCC97 fila 1, columna 6: la cara
+C 0xCC9D fila 10, columna 7: la camiseta
+C 0xCCA3 una pausa
+C 0xCCAC hay tecla
+L 0xCCB3 presentacion_dibujo HL, donde; IX, que dibujo
+C 0xCCBA la tabla
+C 0xCCC1 lo que dice se suma aqui
+C 0xCCC5 alto
+C 0xCCC8 ancho
+C 0xCCD0 donde
+C 0xCCD3 los puntos
+C 0xCCE1 lo pinta la biblioteca
+C 0xCCE4 el siguiente
+D 0xCCE7 0xCD30 presentacion_guion Balon, cara y camiseta de cada paso; 0xFF al final
+F 0xCCE7 3
+D 0xCD30 0xCD31 resto_6
+C 0x851B la lista de tres silencios
+C 0x852A a jugar
+C 0x8536 sin poner nada a cero
+C 0x856C el otro es J2
+C 0x8577 el otro es J1
+C 0x85AB una vuelta menos
+C 0x85C1 el aviso, en B
+C 0x85C4 lo hizo J1
+C 0x85D5 busca el 0xFF
+C 0x85D7 tantos como diga
+C 0x85DD otra vez el aviso
+C 0x85E6 deja el 6
+C 0x85E8 5 para lo demas
+C 0x85ED 5 o 6
+C 0x85FA las faltas
+C 0x8600 y el publico, de fondo
+C 0x8606 el que toque
+C 0x8619 con el bit de quien
+C 0x8621 el que queda, o ninguno
+C 0x8624 era el segundo
+C 0x8626 ya no hay mas
+C 0x862B que se ha pitado
+C 0x862F ha fallado
+C 0x8634 los nombres otra vez
+C 0x8657 el publico y los botes, a su aire
+C 0x866D las de J1
+C 0x8670 y las de J2
+C 0x867B sigue
+C 0x868A no
+C 0x8690 no
+C 0x86A5 solo dos bits
+C 0x86A7 al reves: el novato, el mas lento
+C 0x86B2 cuatro giros
+C 0x86B6 el primero
+C 0x86BC el segundo
+C 0x86C0 el tercero
+C 0x86C8 IX, el MSX
+C 0x86CC IY, J1
+C 0x86D4 guarda el sorteo
+C 0x86D8 el tope de abajo
+C 0x86F1 X = 40, que el sorteo de abajo cambia
+C 0x86F5 apunta la Y
+C 0x86F8 y el sorteo de antes
+C 0x8704 otro numero
+C 0x8707 par
+C 0x870A apunta la X
+C 0x8719 no
+C 0x8720 no lleva el balon: quieto
+C 0x8726 si: a ver si suelta
+C 0x8730 no
+C 0x8735 que espere
+C 0x8736 que ha sido
+C 0x873E sin el boton
+C 0x8742 y a una linea par
+C 0x8754 aun no ha saltado
+C 0x875D a pulsar tambien
+C 0x8764 si
+C 0x876B quieto
+C 0x8771 se mueve en el aire
+C 0x877C abajo: suelta
+C 0x8780 aun no: espera
+C 0x8787 no
+C 0x8789 una vuelta menos
+C 0x878D todavia
+C 0x8794 a por la canasta
+C 0x8796 las que tiene
+C 0x879B nunca menos de tres
+C 0x87A2 su Y
+C 0x87AA J1 esta por debajo
+C 0x87B1 quieto
+C 0x87B3 su X, dos pasos mas alla
+C 0x87BD J1 esta a la derecha
+C 0x87C4 quieto
+C 0x87C8 del todo
+C 0x87D3 pues quieto
+C 0x87DC quieto
+C 0x87E5 hacia donde mira
+C 0x87EC quieto
+C 0x87F6 quieto
+C 0x8803 ya
+C 0x8805 a andar
+C 0x880A si volvia sobre sus pasos
+C 0x880C sigue
+C 0x8810 se gira
+C 0x8816 su Y
+C 0x881C su X
+C 0x8822 salta desde ahi
+C 0x8828 el margen y uno mas
+C 0x882B la X de J1, sin el margen
+C 0x8830 no estorba
+C 0x8832 y mas cerca, tampoco
+C 0x8834 no estorba
+C 0x883B no lo tapa
+C 0x883F no lo tapa
+C 0x8847 en C, el ancho de la casilla que vale
+C 0x8849 una mas
+C 0x884A los novatos
+C 0x884E y otra
+C 0x8852 le resta la Y del destino
+C 0x8855 se ha pasado
+C 0x885C menos la del destino
+C 0x885F se ha pasado
+C 0x8867 en el suelo: es saltar
+C 0x886D por ahi
+C 0x8876 que pasa con el balon
+C 0x8880 ha fallado alguien
+C 0x8884 nadie lo tiene, pero esta quieto
+C 0x8890 a la izquierda, si acaso
+C 0x8892 a la derecha del balon
+C 0x8898 aun no: se acerca
+C 0x88A5 a por el
+C 0x88AA se mueve
+C 0x88B8 y una linea
+C 0x88BD sin direccion
+C 0x88BE aun con el balon a mano
+C 0x88C2 no
+C 0x88C7 nada que hacer
+C 0x88C8 no espera
+C 0x88CD lo lleva alguien
+C 0x88D0 no: reacciona al momento
+C 0x88D5 una mas
+C 0x88D8 aun no
+C 0x88DA vuelta a empezar
+C 0x88DE toca o no toca
+C 0x88E0 toca
+C 0x88E9 no lo ha pulsado
+C 0x88EB sin el
+C 0x88F0 y la recuerda
+C 0x88F9 abajo
+C 0x8900 linea 81
+C 0x8904 dieciseis pasos
+C 0x8906 la X del destino
+C 0x8911 lo que hay de J1 al destino
+C 0x8912 y la X del MSX
+C 0x891D esta en medio
+C 0x8928 J1 esta mas arriba
+C 0x892F J1 y el destino
+C 0x8935 J1 queda por debajo
+C 0x8938 los dos resultados
+C 0x8939 iguales
+C 0x8940 dos: los dos por abajo
+C 0x8946 la Y del destino
+C 0x894A J1 esta mas arriba
+C 0x894F a par
+C 0x8954 pasa de largo
+C 0x895A hacia un lado
+C 0x895C o hacia el otro
+C 0x895E el destino nuevo
+C 0x8960 y hacia alli
+C 0x8969 no
+C 0x8973 el MSX esta a la derecha
+C 0x8978 se guarda
+C 0x8981 entre 16
+C 0x898D no
+C 0x8993 si
+C 0x8998 y la del balon
+C 0x899D hacia abajo
+C 0x89A1 ya esta por ese lado
+C 0x89A6 lejos: rodea
+C 0x89AE la X, mas a la izquierda
+C 0x89B1 decide el lado
+C 0x89B3 ya esta por ese lado
+C 0x89B8 encima
+C 0x89BC rodea
+C 0x89BE sube
+C 0x89C0 98 mas la altura
+C 0x89C3 quince pasos
+C 0x89C5 si J1 esta mas alla
+C 0x89C8 por la izquierda
+C 0x89CA y si no, dos por la derecha
+C 0x89D8 a par
+C 0x89DD lejos
+C 0x89E2 menos la del balon
+C 0x89EA a par
+C 0x89EF lejos: recto
+C 0x89F2 distinta
+C 0x89F8 por que lado
+C 0x89FB baja
+C 0x89FD o sube
+C 0x8A04 y la suya
+C 0x8A07 ya esta
+C 0x8A0A mas arriba
+C 0x8A0E la X
+C 0x8A11 y a la que va
+C 0x8A17 a la derecha
+C 0x8A20 no choca
+C 0x8A23 que hace el balon
+C 0x8A28 no se mueve aqui
+C 0x8A2C ni aqui
+C 0x8A30 el tiro
+C 0x8A34 el aro
+C 0x8A38 nada
+C 0x8A42 si
+C 0x8A44 su Y
+C 0x8A51 clavado en el suelo
+C 0x8A62 su ultimo ruido
+C 0x8A67 su Y
+C 0x8A6D ya esta arriba
+C 0x8A71 mas arriba
+C 0x8A79 mas bajo que antes
+C 0x8A7E se para
+C 0x8A89 un paso del baile
+C 0x8A90 y uno del vuelo
+C 0x8A95 J1
+C 0x8AB9 si
+C 0x8AC6 que dibujo
+C 0x8AE9 lo busca
+C 0x8AEC lo pinta
+C 0x8AF2 en el aire, en el aro o botando
+C 0x8AF9 X y Y en el aire
+C 0x8AFD ocho lineas mas arriba
+C 0x8B05 lo busca
+C 0x8B08 lo pinta
+C 0x8B14 se acaba
+C 0x8B39 en HL
+C 0x8B3A multiplica
+C 0x8B40 divide
+C 0x8B43 la suma va en DE
+C 0x8B4C multiplica
+C 0x8B52 divide
+C 0x8B63 multiplica
+C 0x8B69 divide
+C 0x8B7A multiplica
+C 0x8B80 divide
+C 0x8B8A en C
+C 0x8B90 de J1 o de J2
+C 0x8B99 y IY, el otro
+C 0x8BAA no era de tres
+C 0x8BBA no era un tiro libre
+C 0x8BC3 fallado
+C 0x8BC5 metido
+C 0x8BD1 la jugada
+C 0x8BDE de dos en dos
+C 0x8BE0 nunca por debajo de 0
+C 0x8BEC ya esta al tope
+C 0x8BEE guardada
+C 0x8C01 no toca
+C 0x8C10 el ruido
+C 0x8C13 suena
+C 0x8C1B el tiro libre y el triple ya se apuntaron
+C 0x8C27 a la red
+C 0x8C2D el primero
+C 0x8C3F la del otro
+C 0x8C43 ya esta a cero
+C 0x8C4C un mate
+C 0x8C5A el ruido
+C 0x8C5D suena
+C 0x8C66 IX, el dueno: J2
+C 0x8C6A la pinta
+C 0x8C78 la jugada
+C 0x8C87 si coincide
+C 0x8C93 lo deja apuntado
+C 0x8CA4 bajando
+C 0x8CB4 no habia nada pitado
+C 0x8CC5 HL, su marcador
+C 0x8CCB repitiendo
+C 0x8CD1 lo pita
+C 0x8CD4 la X del balon
+C 0x8CDF lo busca
+C 0x8CE2 lo pinta
+C 0x8CE8 donde va la red
+C 0x8CF1 busca el dibujo
+C 0x8D08 sin acarreo de momento
+C 0x8D09 lo lleva el
+C 0x8D14 no
+C 0x8D1E no
+C 0x8D31 mira las dos cosas
+C 0x8D39 en el suelo
+C 0x8D40 no
+C 0x8D45 guarda la altura
+C 0x8D4D desde donde llega: sus pies
+C 0x8D57 no ha saltado
+C 0x8D59 o donde este en el aire
+C 0x8D63 el balon no lo lleva nadie en el aire
+C 0x8D65 la diferencia de altura
+C 0x8D6E la correccion
+C 0x8D75 sus pies
+C 0x8D7B sin correccion
+C 0x8D7D su Y corregida
+C 0x8D84 si
+C 0x8D8E no
+C 0x8D96 mira arriba o abajo
+C 0x8D98 menos alcance
+C 0x8D9E hacia la derecha los dos
+C 0x8DA0 mas alcance
+C 0x8DA6 no
+C 0x8DAF no
+C 0x8DB1 uno mas
+C 0x8DBB mira hacia abajo
+C 0x8DBD mas atras
+C 0x8DC0 su X y lo que llega
+C 0x8DC9 al reves
+C 0x8DCB la diferencia
+C 0x8DCF y ahora la Y
+C 0x8DD2 menos la del balon
+C 0x8DD3 de cuatro arriba a cuatro abajo
+C 0x8DD6 hasta seis lineas
+C 0x8DDD no
+C 0x8DE3 no
+C 0x8DEB mira arriba
+C 0x8DF4 mira hacia arriba
+C 0x8DF8 cuatro lineas mas
+C 0x8DFF los dos abajo
+C 0x8E01 y otras cuatro
+C 0x8E09 J1
+C 0x8E0E cinco lineas
+C 0x8E17 mira hacia abajo
+C 0x8E1C de espaldas casi no llega
+C 0x8E22 J1
+C 0x8E2B J1
+C 0x8E34 J1
+C 0x8E37 seis lineas por delante
+C 0x8E3E mira abajo
+C 0x8E40 diez menos si mira arriba
+C 0x8E42 y los papeles cambiados
+C 0x8E44 la diferencia
+C 0x8E48 la X
+C 0x8E4F dieciseis pasos de ancho
+C 0x8E53 catorce si mira abajo
+C 0x8E57 menos la del balon
+C 0x8E62 salta con el
+C 0x8E69 no
+C 0x8E70 ya no puede: salta
+C 0x8E78 no
+C 0x8E80 lo que hacia
+C 0x8E87 es J2
+C 0x8E96 el boton ya ha servido
+C 0x8E9A al otro se le apaga
+C 0x8EB2 ni suelta
+C 0x8EB6 ni se gira
+C 0x8EBA para tirar
+C 0x8EC4 si: no hay que agacharse
+C 0x8ECA si
+C 0x8ED0 menos la del suelo
+C 0x8ED6 bajo
+C 0x8EDC dos lineas mas arriba
+C 0x8EE1 la misma X
+C 0x8EE4 el dibujo estirado sale de ahi
+C 0x8EF2 no: a llevarlo
+C 0x8EFA nada que repetir
+C 0x8EFD a llevarlo
+C 0x8F04 no
+C 0x8F0A no
+C 0x8F13 su Y
+C 0x8F16 su X
+C 0x8F1C muy arriba
+C 0x8F20 muy abajo
+C 0x8F27 si
+C 0x8F2B muy lejos
+C 0x8F31 muy lejos
+C 0x8F38 no llega: salto corto
+C 0x8F48 si: no se repite
+C 0x8F57 le quedan
+C 0x8F5F los pasos que subira
+C 0x8F6D el aire empieza en el suelo
+C 0x8F70 la Y
+C 0x8F73 la X
+C 0x8F80 bajando
+C 0x8F86 y otra
+C 0x8F8D no
+C 0x8F93 si
+C 0x8F9F J1
+C 0x8FA3 hacia donde mira
+C 0x8FA9 de cara
+C 0x8FAF la direccion del empujon, por si acaso
+C 0x8FB7 ya esta en ella
+C 0x8FBB desde arriba, baja
+C 0x8FC0 dos lineas
+C 0x8FC9 J2
+C 0x8FCD su X
+C 0x8FD1 llego
+C 0x8FDD en el suelo
+C 0x8FE0 y en el aire
+C 0x8FE6 su Y en el aire
+C 0x8FEB arriba
+C 0x8FF1 aun sube
+C 0x8FFB no
+C 0x9001 no
+C 0x9007 a soltarlo
+C 0x9012 no
+C 0x9014 el dibujo de la suelta
+C 0x901D con el balon
+C 0x9023 nada que hacer
+C 0x9024 la jugada
+C 0x902E el bit de su lado
+C 0x9031 coincide
+C 0x9033 pues no
+C 0x9038 no llega
+C 0x903D ya no puede
+C 0x9045 si
+C 0x904B si
+C 0x9051 no lo ha pulsado
+C 0x9052 su X
+C 0x905D si
+C 0x9069 mira de lado
+C 0x906F los brazos
+C 0x9074 por el primer dibujo
+C 0x9077 el balon, con el
+C 0x907E hacia donde mira
+C 0x9085 J1
+C 0x9089 mira arriba o abajo
+C 0x908D si: suelta
+C 0x9096 4
+C 0x909D 0x0C
+C 0x90A6 mira arriba o abajo
+C 0x90AA si: suelta
+C 0x90AC primero, hacia arriba
+C 0x90B3 por abajo o por arriba, segun donde este
+C 0x90B7 hacia donde mira
+C 0x90BA su Y
+C 0x90BF por debajo del aro
+C 0x90C3 de lado
+C 0x90C7 ya mira abajo: suelta
+C 0x90C9 la izquierda
+C 0x90CF J2
+C 0x90D1 la derecha
+C 0x90D9 3
+C 0x90E0 1
+C 0x90E9 de lado: hacia arriba
+C 0x90ED mira abajo: de lado
+C 0x90F5 J2
+C 0x9104 ni bota
+C 0x910E se apunta
+C 0x9114 se apuntan
+C 0x911A el paso
+C 0x911F desde el primero
+C 0x9122 se apunta
+C 0x912A siempre positiva
+C 0x9136 J2
+C 0x913F se apunta
+C 0x9145 su X en el aire
+C 0x914F J2
+C 0x9151 un paso a la derecha
+C 0x9156 no mira a la derecha
+C 0x9159 ocho mas
+C 0x915E un paso a la izquierda
+C 0x9163 mira de lado
+C 0x9167 el balon, ahi
+C 0x916D y su sombra
+C 0x9179 donde esta
+C 0x9182 baja
+C 0x918D todavia
+C 0x9193 solo quedan el balon y los dobles
+C 0x9199 y el campo que ya ha pasado
+C 0x919E la carrera, desde el principio
+C 0x91AA no: todo bien
+C 0x91AF no se pita
+C 0x91B2 pitan
+C 0x91B6 ninguno
+C 0x91BC J2, el bit 0 a cero
+C 0x91C6 mando a cero y mirada
+C 0x91CC igual
+C 0x91D3 si hay
+C 0x91D8 J1
+C 0x91DD J2, a la misma altura
+C 0x91F6 ni J2
+C 0x91FC a jugar
+C 0x9203 no es personal
+C 0x920B J1
+C 0x920E y J2
+C 0x9213 fue de J2
+C 0x9218 J1
+C 0x921D los dos con la misma Y
+C 0x9222 J1
+C 0x9227 con el balon de J1
+C 0x922B saca J1
+C 0x9230 J1, en su campo
+C 0x9238 J2
+C 0x923E lo tiene
+C 0x9242 J1, no
+C 0x9247 de J2
+C 0x924C J1, en su fondo
+C 0x9254 J1
+C 0x925A lo tiene
+C 0x925E J2, no
+C 0x9263 cogido
+C 0x9276 encima del siguiente
+C 0x928A las de J2
+C 0x928F J1
+C 0x9292 y J2
+C 0x9298 al reloj
+C 0x92A1 nada pitado
+C 0x92AC para toda la pantalla
+C 0x92BA las colorea
+C 0x92BF las colorea
+C 0x92C2 y las llena
+C 0x92C5 blanco sobre negro
+C 0x92D0 lo escribe
+C 0x92ED columna por ocho
+C 0x92F3 la direccion 0x0F00 + 7, patrones
+C 0x9301 72 lineas, todo el ancho
+C 0x9306 colorea
+C 0x930C 16 lineas, 24 columnas
+C 0x9311 colorea
+C 0x9317 48 lineas
+C 0x931C colorea
+C 0x9322 ocho lineas
+C 0x9325 blanco sobre negro
+C 0x932C que columna
+C 0x9330 desde la primera
+C 0x9336 parte baja de la direccion
+C 0x933A 0x30: colores, tercer tercio
+C 0x94B8 se apunta
+C 0x94C9 su rutina
+C 0x94CC se apunta
+C 0x94D2 su rutina
+C 0x94D5 se apunta
+C 0x94DB su rutina
+C 0x94DE se apunta
+C 0x94E5 desde el principio
+C 0x94F6 se intercambian
+C 0x9500 la Y
+C 0x9510 y la rutina
+C 0x951D tres bytes por entrada
+C 0x9527 ya ordenada
+C 0x952C fin
+C 0x9530 parte alta
+C 0x9533 en HL
+C 0x953C la Y
+C 0x953E y la rutina, dos bytes
+C 0x9549 se guarda
+C 0x9553 no estaba
+C 0x9566 el mando de J2
+C 0x956E ya lo pulsaba
+C 0x9572 no
+C 0x957D no
+C 0x9583 J1
+C 0x958B J2
+C 0x958F J2
+C 0x9593 y J1, el otro
+C 0x9599 J1
+C 0x959D y J2, el otro
+C 0x95A5 el mate
+C 0x95AC la suelta
+C 0x95AF en dos tiempos
+C 0x95BA como en el aire
+C 0x95C1 con el salto
+C 0x95D4 si no lo lleva
+C 0x95DA empieza a botar parado
+C 0x95DE el paso
+C 0x95E3 el paso
+C 0x95EA ya anda
+C 0x95F1 en un paso con bote
+C 0x95F6 se guarda
+C 0x95FC su entrada
+C 0x95FE se guarda
+C 0x9607 sus pies
+C 0x960E corriendo
+C 0x9614 se guardan para la cabeza
+C 0x961C los recupera
+C 0x9627 si
+C 0x962F de espaldas
+C 0x9637 hacia la izquierda
+C 0x9639 doce mas alla
+C 0x963F J2
+C 0x9641 la de J1 es la siguiente
+C 0x9642 lleva el balon
+C 0x9649 donde va
+C 0x9652 sus pies
+C 0x965C lleva el balon
+C 0x9663 no
+C 0x966B si
+C 0x9673 de espaldas
+C 0x967B hacia la izquierda
+C 0x967D doce mas alla
+C 0x967F donde va
+C 0x9685 lo busca
+C 0x9688 lo pinta
+C 0x9692 0: no bota
+C 0x969B apunta el bote
+C 0x96A7 callado
+C 0x96AA a toda velocidad
+C 0x96B0 el canal
+C 0x96B6 su ruido
+C 0x96B9 suena
+C 0x96C0 bota parado
+C 0x96C5 menos la del otro
+C 0x96D7 y la Y
+C 0x96E5 J1
+C 0x96F3 de perfil no hay mas que hacer
+C 0x96FA de espaldas no mira
+C 0x9700 J2
+C 0x9709 de lado
+C 0x970F mirando abajo
+C 0x9713 el cuerpo
+C 0x9718 donde esta en el aire
+C 0x9728 de frente o de espaldas
+C 0x972E hacia la izquierda
+C 0x9738 mirando abajo
+C 0x973A doce mas alla
+C 0x9740 J2
+C 0x9743 donde va
+C 0x9746 la busca
+C 0x9749 la pinta
+C 0x974E primero, la cabeza
+C 0x9753 donde esta en el aire
+C 0x975D con el balon
+C 0x9763 sin el
+C 0x976A de frente o de espaldas
+C 0x9770 hacia la izquierda
+C 0x9772 doce mas alla
+C 0x9777 24 mas alla: de frente
+C 0x977F quitando los doce de las espaldas
+C 0x9781 donde va
+C 0x9784 lo busca
+C 0x9787 lo pinta
+C 0x978A donde esta en el aire
+C 0x979C donde va
+C 0x97AA los de espaldas
+C 0x97B0 J2
+C 0x97B4 lo busca
+C 0x97B9 lo pinta
+C 0x97BE por cual iba
+C 0x97C5 el siguiente
+C 0x97DB J2
+C 0x97E5 habia algo
+C 0x97F5 donde esta en el aire
+C 0x97FF donde va
+C 0x9804 segun de donde venga
+C 0x9808 de espaldas
+C 0x980F ya cuelga
+C 0x9811 el primer dibujo
+C 0x9815 cae por la red
+C 0x981E de cara
+C 0x9835 ni son dobles
+C 0x9840 J2
+C 0x9844 su sombra
+C 0x9849 el balon
+C 0x984C el dibujo del brazo abajo
+C 0x984E se guarda para el dibujo
+C 0x9859 el canal
+C 0x985F su ruido
+C 0x9862 suena
+C 0x9866 lo recupera
+C 0x986C en este salto ya no lo coge
+C 0x9872 lo hunde
+C 0x9877 el que toque
+C 0x987E de lado
+C 0x9887 J2
+C 0x988D mirando abajo
+C 0x9891 un paso a la derecha
+C 0x9897 un paso a la derecha
+C 0x9898 ocho... los suyos van despues
+C 0x989E mirando abajo
+C 0x98A8 J2
+C 0x98AA J1, dos mas alla
+C 0x98AD lo busca
+C 0x98B0 lo pinta
+C 0x98B3 donde esta el otro
+C 0x98B9 sin moverlo de momento
+C 0x98C1 no es arriba ni abajo
+C 0x98C7 arriba
+C 0x98CD no es de lado
+C 0x98D3 izquierda
+C 0x98D9 donde esta
+C 0x98DF y donde el otro
+C 0x98E5 distancia en X
+C 0x98ED lejos
+C 0x98EE distancia en Y
+C 0x98F6 lejos
+C 0x98F9 la Y nueva
+C 0x98FE la X nueva
+C 0x9901 y en el aire
+C 0x9911 se mueve solo
+C 0x991D si: esta no cuenta
+C 0x9922 J2
+C 0x9927 pitado
+C 0x992C y se cuentan
+C 0x9934 las demas, listas
+C 0x9935 las que lleva
+C 0x993A ya las tenia
+C 0x994E ya no puede cambiar
+C 0x9953 no
+C 0x9958 no
+C 0x995F hacia donde mira
+C 0x9964 no: de lado
+C 0x996C hacia la izquierda
+C 0x996E hacia la derecha
+C 0x9972 pide la derecha
+C 0x9977 3
+C 0x9983 1
+C 0x998E ya miraba de lado
+C 0x9990 pide arriba
+C 0x9992 arriba
+C 0x9994 abajo
+C 0x9998 abajo
+C 0x999A mira abajo
+C 0x999D 0x0C
+C 0x99A5 J2
+C 0x99AE 4
+C 0x99B6 J1
+C 0x99BC quedan tiros libres
+C 0x99C6 su Y
+C 0x99CB tres
+C 0x99CF tres
+C 0x99D8 J2
+C 0x99DC lejos: tres
+C 0x99E0 seguro: dos
+C 0x99E5 bajo la curva
+C 0x99E9 por encima de la curva
+C 0x99EE tres
+C 0x99F3 apuntado
+C 0x99F9 dentro
+C 0x99FB fuera: tres
+C 0x99FF tres
+C 0x9A03 dos
+C 0x9A0C por encima
+C 0x9A11 dos
+C 0x9A13 tres
+C 0x9A17 dos
+C 0x9A19 tres
+C 0x9A29 el primer paso
+C 0x9A31 desde el principio
+C 0x9A34 la Y de la sombra
+C 0x9A37 y la X
+C 0x9A3D se guarda
+C 0x9A50 de quien es
+C 0x9A54 J2
+C 0x9A58 la X, entre dos
+C 0x9A5B lo que hay hasta el aro
+C 0x9A60 en positivo
+C 0x9A64 en B
+C 0x9A66 menos la Y de la sombra
+C 0x9A6B en positivo
+C 0x9A70 entre dos
+C 0x9A77 los pasos
+C 0x9A7C se guarda
+C 0x9A82 y a sumar la altura
+C 0x9A88 en vuelo
+C 0x9A8D de quien
+C 0x9A8F uno a la derecha
+C 0x9A93 o a la izquierda
+C 0x9A99 la sombra
+C 0x9A9C y el balon
+C 0x9AB2 lo que toca
+C 0x9AB3 los que quedan de subir
+C 0x9ABA uno menos
+C 0x9ABD el siguiente
+C 0x9ACE uno mas
+C 0x9ADC los pasos de todo el vuelo
+C 0x9AE2 el signo
+C 0x9AEC la altura de salida
+C 0x9AEF menos la recta
+C 0x9AF2 donde se ve
+C 0x9AF6 cual es mayor
+C 0x9B08 empieza por la mitad
+C 0x9B0B suma el menor
+C 0x9B0E llega al mayor
+C 0x9B11 da la vuelta
+C 0x9B13 paso en los dos
+C 0x9B19 solo en el mayor
+C 0x9B1C la X
+C 0x9B24 la Y
+C 0x9B2C queda un paso menos
+C 0x9B30 el mayor
+C 0x9B33 la cuenta
+C 0x9B36 los pasos que quedan
+C 0x9B40 y hacia donde va
+C 0x9B46 aun no ha llegado
+C 0x9B47 llego
+C 0x9B4C los dos sentidos
+C 0x9B53 los dos lados
+C 0x9B59 la cuenta y los pasos
+C 0x9B5F el paso recto
+C 0x9B65 y un paso mas
+C 0x9BF6 la ficha del vuelo
+C 0x9C08 se guarda
+C 0x9C0E el primero
+C 0x9C13 el segundo
+C 0x9C19 el tercero
+C 0x9C1F el cuarto
+C 0x9C22 por ahi empieza
+C 0x9C36 por donde va
+C 0x9C3D si
+C 0x9C43 recto
+C 0x9C45 la Y
+C 0x9C4A tal cual
+C 0x9C51 la sombra
+C 0x9C5A la X
+C 0x9C62 la sombra
+C 0x9C65 y el balon
+C 0x9C6D donde se ve
+C 0x9C71 el paso siguiente
+C 0x9C7C ni pegado a nadie
+C 0x9C83 de momento no choca
+C 0x9C8B sigue el salto
+C 0x9C91 sin el bit de ya atendido
+C 0x9C95 (no lo usa)
+C 0x9C9A el boton
+C 0x9CA1 sin el balon
+C 0x9CAC el boton
+C 0x9CB3 el boton
+C 0x9CC6 ni pegado al otro
+C 0x9CD5 no pasa de ahi
+C 0x9CDF no estorba
+C 0x9CE4 el otro esta detras
+C 0x9CED quieto
+C 0x9CF7 una sola
+C 0x9CFE no pasa de ahi
+C 0x9D00 la distancia en X
+C 0x9D08 no estorba
+C 0x9D0D el otro esta detras
+C 0x9D16 quieto
+C 0x9D20 una sola
+C 0x9D25 se guarda
+C 0x9D26 las lineas que faltan hasta abajo
+C 0x9D2B uno mas
+C 0x9D30 la siguiente
+C 0x9D33 bien
+C 0x9D3F el tope de la derecha
+C 0x9D43 dos pasos menos
+C 0x9D47 bien
+C 0x9D49 justo
+C 0x9D5F el tope de la izquierda
+C 0x9D61 no puede
+C 0x9D63 si puede
+C 0x9D67 la distancia en Y
+C 0x9D6F no estorba
+C 0x9D73 el otro esta al otro lado
+C 0x9D7C quieto
+C 0x9D86 uno solo
+C 0x9D8F el tope de la derecha
+C 0x9D91 no puede
+C 0x9D93 si puede
+C 0x9D97 la distancia en Y
+C 0x9D9F no estorba
+C 0x9DA3 el otro esta al otro lado
+C 0x9DAC quieto
+C 0x9DB6 uno solo
+C 0x9DB9 la Y
+C 0x9DBC y la X
+C 0x9DC2 sus pies
+C 0x9DCD hacia donde mira
+C 0x9DD2 arriba o abajo
+C 0x9DE2 hacia abajo
+C 0x9DE6 un poco a la derecha
+C 0x9DED el suelo que pisa el balon
+C 0x9DF3 se ha salido
+C 0x9DF7 dentro
+C 0x9DFD no lo lleva nadie
+C 0x9E01 pitan
+C 0x9E09 lo lleva
+C 0x9E0B empieza de cero
+C 0x9E14 su X
+C 0x9E17 si
+C 0x9E1D J2
+C 0x9E21 aun no
+C 0x9E29 aun no
+C 0x9E33 J2
+C 0x9E37 bien
+C 0x9E3C bien
+C 0x9E3F pitan
+C 0x9E42 y vuelve a empezar
+C 0x9E47 sus fuerzas
+C 0x9E51 0 o 1
+C 0x9E65 todavia frenado
+C 0x9E69 ya no
+C 0x9E6F dos bytes cada una
+C 0x9E76 su entrada
+C 0x9E78 en DE
+C 0x9E8A se esta repitiendo
+C 0x9E91 a tope
+C 0x9EA0 de lo que faltaba
+C 0x9EA6 le toca
+C 0x9EAB se guarda
+C 0x9EB2 J2
+C 0x9EBE se guarda
+C 0x9EC2 la casilla
+C 0x9ECA par o impar
+C 0x9ECC nueva
+C 0x9ED4 en los tiros libres no
+C 0x9ED9 ni en la repeticion
+C 0x9EDE las que tiene
+C 0x9EE6 la cuenta
+C 0x9EF6 le toca
+C 0x9EFE se guarda
+C 0x9F05 J2
+C 0x9F11 se guarda
+C 0x9F15 la casilla
+C 0x9F1C par o impar
+C 0x9F22 la anterior
+C 0x9F28 las de J1
+C 0x9F2B la casilla llena
+C 0x9F30 columna 20
+C 0x9F33 las de J2
+C 0x9F38 dos por casilla
+C 0x9F40 la siguiente
+C 0x9F46 media
+C 0x9F52 fila 16 de los patrones
+C 0x9F63 su direccion en el call de la interrupcion
+C 0x9F6A su direccion en el call de la interrupcion
+C 0x9F71 las interrupciones de este segundo
+C 0x9F83 un segundo menos
+C 0x9F94 se vera en 0x8593
+C 0x9FA5 blanco sobre negro
+C 0x9FAA los minutos
+C 0x9FAE la escribe
+C 0x9FB6 las decenas
+C 0x9FBB las unidades
+C 0x9FC0 fila 18, columna 1
+C 0x9FC6 las de J1
+C 0x9FCC columna 20
+C 0x9FD1 las de J2
+C 0x9FD6 cinco cifras
+C 0x9FDB hasta la suya
+C 0x9FE7 el numero
+C 0x9FEC lo escribe
+C 0x9FFD los de J1
+C 0xA005 y los de J2
+C 0xA00E blanco sobre negro
+C 0xA013 el de J1
+C 0xA016 fila 20, columna 1
+C 0xA019 lo escribe
+C 0xA01C columna 20
+C 0xA01F donde escribe la biblioteca
+C 0xA024 el final
+C 0xA027 la letra
+C 0xA031 -10, y 0 delante
+C 0xA037 ceros delante
+C 0xA046 una cifra
+C 0xA049 -10
+C 0xA04E lo que queda
+C 0xA058 mientras quepa
+C 0xA05A una de mas
+C 0xA05D un cero: el que toque
+C 0xA067 la rutina de la biblioteca
+C 0xA0D6 de derecha a izquierda
+C 0xA147 la columna por ocho
+C 0xA1B7 lo escribe
+C 0xA1BB el segundo renglon
+C 0xA1C7 y el tercero
+C 0xA1CB y el cuarto
+C 0xA1D4 un cero que se va copiando
+C 0xA1EA suena
+C 0xA1F3 40 lineas, cinco columnas
+C 0xA1F8 colorea
+C 0xA20D colorea
+C 0xA217 sus numeros
+C 0xA222 el cartel parpadea
+C 0xA237 no hace falta
+C 0xA253 J2
+C 0xA260 blanco sobre negro
+C 0xA268 lo escribe
+C 0xA270 blanco sobre negro
+C 0xA278 dos cifras
+C 0xA27D la escribe
+C 0xA283 dos cifras
+C 0xA288 un blanco
+C 0xA28B las intentadas
+C 0xA28E y las metidas
+C 0xA294 que no se paren
+C 0xA29B siete puntos
+C 0xA2A0 blanco sobre negro
+C 0xA2A8 dos cifras
+C 0xA2AB cinco blancos
+C 0xA2B0 que no se paren
+C 0xA2B7 dos puntos
+C 0xA2BC blanco sobre negro
+C 0xA2C4 dos cifras
+C 0xA2C9 la barra
+C 0xA2CF dos cifras
+C 0xA2D4 un blanco
+C 0xA2D7 los intentados
+C 0xA2DA y los metidos
+C 0xA2E0 que no se paren
+C 0xA2E7 diez puntos
+C 0xA2EC blanco sobre negro
+C 0xA2F4 dos cifras
+C 0xA2F7 cinco blancos
+C 0xA2FC que no se paren
+C 0xA303 siete puntos
+C 0xA308 blanco sobre negro
+C 0xA310 dos cifras
+C 0xA315 la barra
+C 0xA31B dos cifras
+C 0xA320 un blanco
+C 0xA323 los intentados
+C 0xA326 y los metidos
+C 0xA32D cian sobre negro
+C 0xA333 el punto
+C 0xA337 un blanco
+C 0xA33A la escribe
+C 0xA348 el divisor
+C 0xA351 en BC
+C 0xA356 cabe en un byte
+C 0xA357 tres cifras
+C 0xA35C lo escribe
+C 0xA422 Y = 100, X = -8
+C 0xA427 J1
+C 0xA42A y J2
+C 0xA430 con la mirada
+C 0xA441 J1 se mueve
+C 0xA449 y J2
+C 0xA452 J1, hacia abajo
+C 0xA455 J2, tambien
+C 0xA45D J1, a la derecha
+C 0xA462 J2, a la izquierda
+C 0xA469 parado
+C 0xA46C y el otro
+C 0xA47C los borra
+C 0xA47F linea 64, columna 26
+C 0xA488 y J2
+C 0xA48B a la VRAM
+C 0xA496 donde empieza
+C 0xA497 lo que falta para la linea siguiente
+C 0xA4B2 32 bytes por linea
+C 0xA4D4 a la copia
+C 0xA4E7 J1
+C 0xA4EA y J2
+C 0xA4ED a la VRAM
+C 0xA502 que se ha pitado
+C 0xA505 el aviso
+C 0xA50D esta no
+C 0xA521 la copia de la pantalla
+C 0xA53F blanco sobre negro
+C 0xA552 donde
+C 0xA558 los puntos
+C 0xA55E se apuntan
+C 0xA561 30 casillas de ancho
+C 0xA566 lo pinta la biblioteca
+C 0xA569 columna 17 en vertical, fila 0
+C 0xA571 colorea
+C 0xA579 fila 2
+C 0xA57F los puntos
+C 0xA588 se apuntan
+C 0xA58B 30 casillas
+C 0xA590 lo pinta la biblioteca
+C 0xA593 el margen de la izquierda
+C 0xA59B colorea
+C 0xA59E y el de la derecha
+C 0xA5A6 colorea
+C 0xA5AE fila 7
+C 0xA5B4 los puntos
+C 0xA5BD se apuntan
+C 0xA5C5 lo pinta la biblioteca
+C 0xA5C8 el margen de la izquierda
+C 0xA5D0 colorea
+C 0xA5D3 y el de la derecha
+C 0xA5DB colorea
+C 0xA5E3 fila 11
+C 0xA5E9 los puntos
+C 0xA5F2 se apuntan
+C 0xA5FA lo pinta la biblioteca
+C 0xA5FD blanco sobre negro
+C 0xA605 el rotulo
+C 0xA610 96 lineas, 30 columnas
+C 0xA615 colorea
+C 0xA61E 88 lineas
+C 0xA624 20 casillas
+C 0xA629 blanco sobre negro
+C 0xA62E pinta ceros
+C 0xA634 J1, en X = 14
+C 0xA639 J2, en X = 110
+C 0xA63F J1
+C 0xA645 J2
+C 0xA64A J1
+C 0xA651 J2
+C 0xA658 J1 ataca a la derecha
+C 0xA661 lo escribe
+C 0xA666 lo escribe
+C 0xA66F lo escribe
+C 0xA673 el primero
+C 0xA67D el segundo
+C 0xA686 a continuacion
+C 0xA68C fila 19
+C 0xA691 fila 21
+C 0xA6AF otra cosa
+C 0xA6B3 quien lleva a J2
+C 0xA6BF el rotulo de J2
+C 0xA6D3 aun cabe
+C 0xA6DB espera
+C 0xA6DE y lo escribe
+C 0xA6E1 borra el recuadro
+C 0xA6F2 blanco sobre negro
+C 0xA6F7 pinta ceros
+C 0xA6FD el rotulo
+C 0xA703 donde se escribe
+C 0xA70C nueve
+C 0xA715 lo guarda
+C 0xA71B el rotulo
+C 0xA721 donde se escribe
+C 0xA72A nueve
+C 0xA733 lo guarda
+C 0xA736 y al menu
+C 0xA739 donde deja la biblioteca lo escrito
+C 0xA73F el final
+C 0xA743 se copia
+C 0xA74E las nueve
+C 0xA752 un blanco
+C 0xA759 las teclas
+C 0xA762 donde
+C 0xA768 las lineas
+C 0xA76C las columnas
+C 0xA77F lo que hay en la pantalla
+C 0xA785 borra a J1
+C 0xA78B y a J2
+C 0xA78E J1
+C 0xA791 y J2
+C 0xA794 a la VRAM
+C 0xA832 112 lineas
+C 0xA837 colorea
+C 0xA83D 32 lineas, 24 columnas
+C 0xA845 J2: la mitad izquierda
+C 0xA84B colorea
+C 0xA851 80 lineas
+C 0xA856 colorea
+C 0xA85C el puntero de la repeticion
+C 0xA865 las fichas
+C 0xA86F la biblioteca no cuenta puntos
+C 0xA875 para la R
+C 0xA887 la pista
+C 0xA88A los jugadores y el balon
+C 0xA88D la ampliacion
+C 0xA89E la pista
+C 0xA8A1 los jugadores y el balon
+C 0xA8B1 cero: se ha visto
+C 0xA8B8 de donde se guardo
+C 0xA8C0 la pausa
+C 0xA8C4 todo normal
+C 0xA8CE para la proxima
+C 0xA8D5 que mitad
+C 0xA8DA la izquierda
+C 0xA8DC la columna 28
+C 0xA8E5 ocho lineas
+C 0xA8FD linea 0 de la pantalla
+C 0xA92A el siguiente byte
+C 0xA939 otra linea
+C 0xA944 mas la linea
+C 0xA94E entre ocho
+C 0xA95A la segunda
+C 0xA962 vuelve al principio
+C 0xA991 por donde va
+C 0xA994 a la partida
+C 0xA99C para la siguiente
+C 0xA9A0 lo ultimo grabado
+C 0xA9A9 no queda nada
+C 0xA9B2 el altavoz
+C 0xA9B6 arriba o abajo
+C 0xA9C2 otra
+C 0xAA85 la lista
+C 0xAA8F por donde va
+C 0xAA96 tres canales
+C 0xAAB8 otra vuelta
+C 0xAABA su melodia
+C 0xAACB el proximo
+C 0xAAD2 treinta bytes
+C 0xAADF al PSG
+C 0xAAE3 el ruido que hubiera, fuera
+C 0xAAFA no hay
+C 0xAB10 el volumen, por envolvente
+C 0xAB17 al PSG
+C 0xAB2C tres canales
+C 0xAB36 callado
+C 0xAB3F una interrupcion menos
+C 0xAB57 aun no
+C 0xAB60 (ni esto)
+C 0xAB66 y los ruidos
+C 0xAB75 un paso mas
+C 0xAB78 al PSG
+C 0xAB7B la ficha siguiente
+C 0xAB87 no hay
+C 0xAB8E una menos
+C 0xAB96 otra vez a esperar
+C 0xABA2 callado
+C 0xABAE tono en dos canales y ruido en uno
+C 0xABB6 al PSG
+C 0xABBC el proximo paso
+C 0xABC2 la parte baja
+C 0xABCB la parte alta
+C 0xABD9 al PSG
+C 0xABDE la parte baja
+C 0xABE5 la parte alta
+C 0xABEF por donde va
+C 0xABFB el volumen
+C 0xAC00 la BIOS lo escribe
+C 0xAC56 88 lineas
+C 0xAC5C 20 casillas
+C 0xAC61 blanco sobre negro
+C 0xAC66 borra
+C 0xAC74 lo escribe
+C 0xAC8A amarillo
+C 0xAC91 el mismo rotulo
+C 0xAC94 lo escribe
+C 0xACA2 el otro
+C 0xACAA blanco
+C 0xACB4 lo escribe
+C 0xACD9 las pide
+C 0xACE0 las pone
+C 0xACE3 la segunda opcion
+C 0xACEA las pide
+C 0xACED donde se guardan
+C 0xACF1 las pone
+C 0xACF4 la segunda opcion
+C 0xACF9 las pone
+C 0xACFC la primera opcion
+C 0xAD02 y lo vuelve a escribir
+C 0xAD05 las pone
+C 0xAD08 la primera opcion
+C 0xAD0E y lo vuelve a escribir
+C 0xAD12 borra el recuadro
+C 0xAD23 borra
+C 0xAD3E lo escribe
+C 0xAD43 blanco
+C 0xAD4C donde se guardan
+C 0xAD6D espera una tecla que no sea un numero
+C 0xAD89 borra
+C 0xADDA O.K. detras
+C 0xADE5 el altavoz
+C 0xADF5 lee los teclados y los joysticks
+C 0xADF8 cual
+C 0xADFB hay alguna
+C 0xAE01 lee los teclados y los joysticks
+C 0xAE04 cual
+C 0xAE07 ninguna
+C 0xAE1B J1, de fabrica
+C 0xAE1E y J2
+C 0xAE28 las de J2
+C 0xAE2B donde van
+C 0xAE2F y cuales son
+C 0xAE34 donde van
+C 0xAE38 y cuales son
+C 0xAE3D las recien pedidas
+C 0xAE46 en DE, la direccion
+C 0xAE4F queda otra
+C 0xAE53 se guarda
+C 0xAEE6 donde
+C 0xAEF5 un blanco
+C 0xAF05 todos
+C 0xAF08 la que haya
+C 0xAF0F esta apretada
+C 0xAF18 esta apretada
+C 0xAF1F y arriba
+C 0xAF2B esta apretada
+C 0xAF34 esta apretada
+C 0xAF3B y la izquierda
+C 0xAF47 esta apretada
+C 0xAF4F el mando de J1
+C 0xAF56 esta apretada
+C 0xAF5D abajo
+C 0xAF5F esta apretada
+C 0xAF70 izquierda
+C 0xAF79 derecha
+C 0xAF8C el boton
+C 0xAF96 el mando de J2

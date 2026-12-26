@@ -1,0 +1,99 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fernando Mart&iacute;n Basket Master Executive Version - commented disassembly</title>
+<style>
+:root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
+  --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+@media (prefers-color-scheme:light){:root{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;
+  --panel:#f7f6f2;--linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}}
+:root[data-theme="dark"]{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;
+  --linea:#23262e;--rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+:root[data-theme="light"]{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;--panel:#f7f6f2;
+  --linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);padding:0 1.25rem 6rem;
+  font:15px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.w{max-width:1120px;margin:0 auto}
+.n{max-width:68ch}
+h1,h2,h3,h4{font-weight:400;text-wrap:balance}
+a{color:var(--cyan)}
+img{image-rendering:pixelated;max-width:100%;height:auto;display:block}
+header.top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+  padding:4rem 0 2rem;text-align:center}
+header.top img{width:min(100%,642px)}
+.claim{max-width:60ch;color:var(--suave);font-size:1.05rem}
+.claim b{color:var(--tinta);font-weight:400}
+.ficha{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;width:100%;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);
+  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:.85rem 0}
+.ficha b{color:var(--rojo);font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center;padding:1.25rem 0;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+nav a{color:var(--suave);text-decoration:none;border-bottom:1px solid transparent}
+nav a:hover,nav a:focus{color:var(--tinta);border-bottom-color:var(--rojo)}
+nav.docs{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);
+  margin-bottom:1rem}
+section{margin-top:4.5rem;scroll-margin-top:1rem}
+section>h2{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;
+  border-left:3px solid var(--rojo);padding-left:.9rem;margin:0 0 1.5rem}
+.cifras{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cifra{background:var(--panel);padding:1.1rem}
+.cifra b{display:block;font-size:1.7rem;color:var(--oro);font-weight:400;
+  font-variant-numeric:tabular-nums;line-height:1.2}
+.cifra span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}
+.hall{border-top:1px solid var(--linea);padding-top:1.75rem;margin-top:2.5rem}
+.hall:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.hall h3{margin:0 0 .75rem;font-size:1.15rem;color:var(--rojo)}
+.hall h4{color:var(--oro);margin:1.5rem 0 .5rem;font-size:.95rem}
+.hall p{margin:0 0 1rem}
+pre.asm{background:var(--panel);border-left:2px solid var(--verde);margin:1.25rem 0;
+  padding:1rem 1.1rem;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--tinta)}
+.par{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:820px){.par{grid-template-columns:1fr 1fr}}
+.par figure{margin:0}
+table{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:13px;display:block;
+  overflow-x:auto}
+th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--linea)}
+th{color:var(--suave);font-weight:400;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;color:var(--oro)}
+.nivel{margin-top:2rem}
+.nivel h3{margin:0 0 .9rem;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.nivel em{color:var(--cyan);font-style:normal}
+.sep{color:var(--suave);margin:0 .6rem}
+.rejilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rejilla figure{margin:0;background:var(--panel);box-shadow:0 0 0 1px var(--linea)}
+.rejilla figcaption{display:flex;justify-content:space-between;padding:.45rem .65rem;
+  font-size:11px;color:var(--suave);border-top:1px solid var(--linea)}
+.dir{font-variant-numeric:tabular-nums;color:var(--verde)}
+footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
+  color:var(--suave);font-size:12px}
+
+/* Aviso de trabajo en curso: tiene que verse antes que las cifras, porque un
+   100% mal leido hace mas dano que no ponerlo. */
+.aviso{background:#3a2a10;border-left:3px solid var(--oro);margin:1.5rem auto;
+  padding:1rem 1.2rem;max-width:900px;border-radius:4px}
+.aviso p{margin:0;color:var(--tinta);font-size:15px;line-height:1.65}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;margin:1.5rem 0}
+.galeria figure{margin:0}
+.galeria img{width:100%;height:auto;image-rendering:pixelated;
+  border:1px solid var(--linea);border-radius:3px}
+.galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
+td audio{min-width:270px}
+audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
+</style>
+<header class="top">
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtAAAAEgCAIAAAAST9NPAAAPPElEQVR4nO3dTa7cNhYG0OeGZx4G3lDWYK/SXoM3FGSYWQ96YKDgbj2r9cOPvKTOGRmJXaJYKtXFd4vUhy9f/34r4Pu3P37+wXjeZTz7jGdf2fFUU21+jOddxrOv7Hj+NXYcAMATKDgAgLiPowcAPNe/v34ZePSP374PPDo8jYQDAIhTcAAAcQoOACBOwQEAxCk4AIA4BQcAEKfgAADiFBwAQJyNv4CKtrtyvXYJu7Zh19hNxgAJBwAQp+AAAOK0VICKdjogmiMwIwkHABCn4AAA4rRUgEKaL07Z0pGBISQcAECcggMAiNNSAQqxOAVWJeEAAOIUHABA3N2Wyvdvf1z4V1++/n3zuL8z9Xhyw3h5jefIsU795VaGHPTa0TsM9cj1M3aitlqNp9WalK3mrZlrV8KTP19HFLktb9W/NQ056JG/LOEAAOIUHABAXLNVKkNSph0zjqdnaDY2Wd3ajqdI9ltkfnaGUe2yaTWeGdeknJqfnqp9vsbeD4t8mibSalokHABAnIIDAIiz8ddDFUlWy5pofjoM9dQrXxvPa03K1E9O2Tn3nf8CxbW6yUg4AIA4BQcAENespVJthyLjOWhs72DnoEWaGkWGsbxt42PGVSovRS6bsp+vsvdD9t28bCQcAECcggMAiLPxVyfb8VSL6Mf+eL7+L/YtLuCCIp/uahdt/fsh+67dDyUcAECcggMAiLPx1zBFfse+1aF3MNHjvLeq9VY6TMupa7XI2/RkM36+yt4P2XfqfijhAADiFBwAQNyyLZVTcXe1iF6WyP/YuZ57Xi1H4lNXL3e4Hy5MwgEAxCk4AIC4uy2VamHX1OPpMPgi47n2ys+Zn56HuKbVwFo9g36satdztfFcO8TYxTLV1J+NI39ZwgEAxCk4AAAAAAAAAADG+9DzYH/+9c/PP/z4/KnncX/HePYZzz7j2fcaz9aQEZadH+N5l/HsKzueHX40CgDEKTgAgLhln6UClHUkfQUWI+EAAOIUHABA3AfZJsAsri1JcJ+v4/UOPvBNkXAAAHEKDgAgzioV4nZC4AeGinDBzc2dnhzjU4eEAwCIU3AAAHFaKqQcSXFP/Z2tU6/cajw7A7t5rJuzsR1GK83fpp2pO/KCO/9qMUUek8FZRz7dD+xzSTgAgDgFBwAQp6VCYzs54fZ/nUoXj7zgzRFe++c7ufepv3zqoB0cGeqRt/vUX95eG0f++WJadVKWnyjmIuEAAOIUHABAnJbKI4z9wX8uCb/2e+9r/+raWRz5jXrzg7Zysw106gVbLR2a2s15Xn5+6jvVRnzgchUJBwAQp+AAAOK0VNbR6mkLL63yvbLJYc9lJkVOublWHaJq10YHlqLwNBIOACBOwQEAxGmpzKHnIxVuJrQ7DZSbQXruMfen+gLXnvpxzc2B3XTtJ/c7//zaKpXF6KSs5+atqWzTuTkJBwAQp+AAAOI+rBrdzGjso6g7bPzV86BQymKbeq0a/je/CV97zNOQo3cg4QAA4hQcAECclsowQxoo3m7oaY1OytiHMY1Vv3lUf4QvEg4AIE7BAQDEaalEjF1v8uLNhSGm7qScGvxzbjJFdqsrMoxrJBwAQJyCAwCI01K5Tt8EeNe1m4NOSh8z7q+1xkIhCQcAEKfgAADitFT+jyJ9kxfvF5Q1YyflZY3Q/ppW9/kj83Nqn67FHkQl4QAA4hQcAECclsp/0UAB9i12l1gstL8pt2PbtXmeepuvLQkHABCn4AAA4h7dUikSjT75LYAKitwKOtjebW6G9st3ZG4u3mm1ndpEz6DfIeEAAOIUHABA3INaKkVS0+dMOAxU5PNeVm5tS+6gY51qHjVf7aKlAgBwiIIDAIhbtqUyNlBddVZ7WiNCzKn/MPGeexYt1kBpNVHNH4+S2xerviPX8/aupbfyKwkHABCn4AAA4j6OHkBjPZPVGROtshZ7ZMBNzS/jDtN7ZMxTp8HNTdRgeuCalJebF/a13sr2X60xmRIOACBOwQEAxC2ySqVDJ2WNiRprSDDb/If6rRRZWLHqBlAPXKfWfOFS/ZVQHey0I6/1O67dkXbWv0w08xIOACBOwQEAxC3SUnlpnqMuNj899dwjqP77XqSBsjVknnMbW7V6UPg1PW8XuWZW/U5Kh25Ch1bszd5Kq2H0JOEAAOIUHABA3Gobf/EW+Fn1zaOfMjYS3x7r2kTlhtqqA7JYJ2X7v05twdT88eI5uX5H/U7KVqsr/IjcC84489dIOACAOAUHABC32iqVl5uPCZ5xWoacYC5sL/LKU7cebir7LPLcCoI19jHLnfvYK7PDBTm2GdqzQzSEhAMAiFNwAABxy65SudZJ4aDm2WbP9L75tVG29XBK/bOo9lmudsrVVlS1Uu1uc82RdsnyX1sSDgAgTsEBAMQt21KZWrWfixdZMLLzOqeM7aQUaaC81O+knLJqW6G5+qv21uikHDH141FOkXAAAHEKDgAgbtmWSrW4e8YtoapFmkVixmqX1jUTvRfVkvA1FqeMfeUdra7MapfNKR0eejWEhAMAiFNwAABxy7ZUhmge4vXcz2qxpShbQ2LqxRLRsp2UNRanFDnlsu/ykBd8GfJYpcV6KxIOACBOwQEAxK3WUumZkRbJ7q7psGpmbCdloqi2pyLtrR1FFmiMPdaOIsO4qeynqUMvtey5dyDhAADiFBwAQNxqLZVrjsRoUzdQWslNVJHHo6y6OKVsJ6Xag8KH6DCeIotTqs38kM/pteWEayxXkXAAAHEKDgAgbpGWyoxLEiZKxoo8rGFIV6taCLyGiZ7kUuT5ShPdLraqfYimnsypSTgAgDgFBwAQt0hL5aaeiV+RhPaIDv2OsVlr8/eiWlRbdnHKNUWWMk1kyOKUsvNc7cK++fSrGUk4AIA4BQcAEDd3S6VsElUtuztl6sEfsfwJlu2kTLTNV5FGQ/1rtcPasbL3ec6ScAAAcQoOACBu7pZKEWNjT3njviGPVq+fhPf0nG2+lv8w9twR0WSuR8IBAMQpOACAuClbKovtFnXNA+O4HUXWFIxVbcxjOykzPl+plVb7fS32SCkdz+EkHABAnIIDAIj7MGO4tMajT64pe+5rpK9jn0dzRLV5rjZjEzU+dnR4C7aHWP7SOqLsTabaN9E1Eg4AIE7BAQDEzdRSqZb4ddDqd/49Q7xTxxoy4fVXOa3RF7imfurewc4kTHTKHW4g22N1eLbLEdVajUVIOACAOAUHABD36JZK2XPPdUA69DsW2+7pOU92qGbIMoprtMne2t1Om9+jpp75sl9S10g4AIA4BQcAEDdBS6VVILbqmQ7ZIyh3rLHWWCKhDfTWriMz49ZtHeRup/Xbvh3U/7a6RsIBAMQpOACAuLotlbGLHXoaslNWz4NWCzCLpMGnTPQWDNm0aqLP+9YaW121Uv9+2NzUV+8pEg4AIE7BAQDEXWypbAOoL1///vmH79/+uDsoAKCYm90fCQcAEKfgAADiPuZe+tVkOeJmI+bUsTpY7HRu6jkbOnoNlb0Oj7zLZQffwRrzc+qz3PwuUX9+cnJ3UQkHABCn4AAA4oItlR2tEpvFUq/6pzOkYaFLMoqZZxbba7X+7fSBJBwAQJyCAwCI69pSkdD+Kpf4mWfo+Smon97PuDHjzTFfW+Ryc36aT2/9S+sUCQcAEKfgAADi9loqrZ7YO1GIl9MzHmRf/ZRy5yf3r/917SxcSAlDZrX+ZdxKh37Q9pWLfFLG7lHWfOYlHABAnIIDAIjrsUplJ/C5FtQsliUWye7GatUyYF/ZWfUpOOvUjN1sGRS5bLbDcNm8jW67nCLhAADiFBwAQNyYZ6m8zLgdzTVlfwV9SqtcbsZzJ+rm48Wt4okq+/SrIy/oPX3bnYSe3RYJBwAQp+AAAOIGt1ROKfI726kDuiJzCDUN+YBMfUs55eaZXnt3xq5tqf/MrJ6zIeEAAOIUHABA3OCWStkssezA9ERgMc0/1GVvXzflNoqccePBDuuwml9IEg4AIE7BAQDEjWmpFEn8igzjpX6IB8yoecug2s1zx5GhntqYceob9c1Hm/34/OnnH/78658LR5dwAABxCg4AIG6Cjb/WiP5m/BU0wLuevLLm1FAnus/vfEltT/lab0XCAQDEKTgAgLiuLZVcaFYkjtsJoAD4nVath2r33txmZUWc6q1IOACAOAUHABBXd5XKzf1Jmpso4wJ4piM36u03SLVueNmFMNu+yaulcoSEAwCIU3AAAHF1WyovHTIu7RIAXiZaNXPkELnvOBt/AQC1KDgAgLgeLZVrmVLzJErfBICern3vNP/623nBnt+MEg4AIE7BAQDETbBK5RoNFABmdPP761RHZvsw+hwJBwAQp+AAAOKatVS2sUzPTek1UADg7eQX4uubevuV3fxLXMIBAMQpOACAuClXqWigAMB92+/T3M8hJBwAQJyCAwCIa9ZS6bA4RScFAEb58fnTzz+ceir9i4QDAIhTcAAAcXVXqWigAMAo219KvDop13orEg4AIE7BAQDElWup6KQAQGVWqQAARSk4AIC4wS2VsQ2U1y9vrz3M9zndn2ubuZmfdz1nWrZM1GUPvO28uGz2TfRFJuEAAOIUHABAXLOWyjaf2cnBHph6rcEbt+/I/DwwG58o8qUOl81Z9c9dwgEAxCk4AIC44OPpy6Y6L6fGPNF5wQJ80OCU+t/CEg4AIE7BAQDElXuWCpUd2YGnWojHcFauQU9leysSDgAgTsEBAMRpqby97QZQ1SKpsUzCPi2nfUdWgR35y8AR1b7IJBwAQJyCAwCI01KBZrZxZZEksz5TBzlHVop1IOEAAOIUHABAnJbKf6n2m15m54p6e/a5QyljeysSDgAgTsEBAMRpqXDCqRROfv6rJ/dWrqW4z5kf3uWyWY+EAwCIU3AAAHFaKu+Ty/3KbOw7NT9Pnswnn/tNT566J5/7EdfmZ8isSjgAgDgFBwAQF2ypjN2zvT7zs8/87DM/+8zPPvOzz/wkSDgAgDgFBwAQ9+HPv/753f/78fnT8RfyQ2IAWM+rwbRTMBwh4QAA4hQcAEBcs1UqftMLAPyOhAMAiFNwAABxnqUCAA91c+HJKRIOACBOwQEAxCk4AIA4BQcAEKfgAADiFBwAQJyCAwCIU3AAAHF7j6cHAGhCwgEAxCk4AIA4BQcAEKfgAADiFBwAQJyCAwCIU3AAAHEKDgAgTsEBAMQpOACAOAUHABD3H/1YIppU128KAAAAAElFTkSuQmCC" alt="Basket Master Executive Version">
+  <p class="claim">Dinamic's second one-on-one basketball. Here is <b>the formula that decides whether a shot goes in</b>, with its map, and the play that comes out of it: <b>96 matches, 96 won</b>. And its secrets: three-pointers under the hoop, a hidden way out and a tape that <b>will not let you play because of a single bit</b>.</p>
+  <p class="ficha">Dinamic - <b>(c) 1987</b> - <b>unsigned</b> - <b>49,011-byte</b> tape - <b>MSX</b>, 64 KB - Dump <b>59312bee...</b></p>
+</header>
+<p class="ficha" style="border:1px solid var(--oro);padding:.8em 1em;margin:1.5em 0">
+<b>There are no screenshots from another emulator here.</b> Every picture comes from <b>the tape's own data</b> or from <b>running it</b> on an emulator of ours, and the matches are played with the keys.</p>
+<nav><a href="THE-GAME.html">The game</a><a href="THE-RULES.html">The rules</a><a href="HOW-TO-WIN.html">How to win every time</a><a href="THE-PICTURES.html">The pictures</a><a href="THE-SOUND.html">The sound</a><a href="THE-TEXTS.html">The texts</a><span style="opacity:.35">|</span><a href="SECRETS-AND-BUGS.html">Secrets and bugs</a><span style="opacity:.35">|</span><a href="UNDER-THE-HOOD.html">Under the hood</a><a href="es/" style="margin-left:auto;color:var(--oro)">En castellano</a></nav>
+<section id="numbers">
+  <h2>The tape in numbers</h2>
+  <div class="cifras"><div class="cifra"><b>100%</b><span>of the binary explained</span></div><div class="cifra"><b>818</b><span>routines and labels</span></div><div class="cifra"><b>51.6%</b><span>of the listing commented</span></div><div class="cifra"><b>12,659</b><span>bytes of code</span></div><div class="cifra"><b>35,607</b><span>bytes of data</span></div><div class="cifra"><b>0</b><span>bytes unidentified</span></div></div>
+</section>
+<section id="pages"><h2>What is inside</h2><div class="hall"><h3>The game</h3><ul><li><a href="THE-GAME.html">The game</a>: the keys, the plays and the eight dunks.</li><li><a href="THE-RULES.html">The rules</a>: the formula of the shot, the fouls and the clock.</li><li><a href="HOW-TO-WIN.html">How to win every time</a>: 96 matches out of 96, and how the computer plays.</li><li><a href="THE-PICTURES.html">The pictures</a>: the players, pose by pose, the court and the crowd.</li><li><a href="THE-SOUND.html">The sound</a>: two tunes and seven noises, in MP3.</li><li><a href="THE-TEXTS.html">The texts</a>: everything it writes, translated.</li></ul></div><div class="hall"><h3>Curiosities</h3><ul><li><a href="SECRETS-AND-BUGS.html">Secrets and bugs</a>: a wrong bit, three points under the hoop and the hidden joystick.</li></ul></div><div class="hall"><h3>Under the hood</h3><ul><li><a href="UNDER-THE-HOOD.html">Under the hood</a>: the tape, the program and three tricks.</li></ul></div></section>
+<footer><p>This is documentation and preservation work: the code and artwork still belong to their authors and to Dinamic, and the tape image is not distributed.</p></footer>

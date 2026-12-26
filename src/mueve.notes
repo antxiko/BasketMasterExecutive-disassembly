@@ -1,0 +1,86 @@
+B 0xCED4 LO QUE HACE EL SEGUNDO BIN AL CARGARSE. Los ficheros caen donde el BASIC deja sitio, pero el juego necesita esa memoria: esta rutina se lleva
+B 0xCED4 los dibujos a la RAM de debajo de la BIOS (pagina 0) y del BASIC (pagina 1). Se ejecuta en el mismo sitio en el que se carga.
+D 0xCED4 0xCF08 resto Basura del ordenador en que se hizo
+L 0xCF08 reparte BLOAD"cas:",R salta aqui
+C 0xCF08 RAM en la pagina 0
+C 0xCF0B los dibujos del menu
+C 0xCF0E debajo de la BIOS, desde 0x0007
+C 0xCF11 2880 bytes
+C 0xCF14 los lleva
+C 0xCF16 y la BIOS, otra vez
+C 0xCF19 lo que hay en la pagina 1
+C 0xCF1B para volver a ponerlo
+C 0xCF21 0x4000
+C 0xCF26 RAM en la pagina 1
+C 0xCF29 los dibujos de los jugadores
+C 0xCF2C a 0x415A
+C 0xCF2F 15968 bytes
+C 0xCF34 vuelve a poner el BASIC
+L 0xCF36 trae_el_menu La llama el juego al arrancar (0xA544)
+C 0xCF36 RAM en la pagina 0
+C 0xCF39 los dibujos del menu
+C 0xCF3C a donde los espera el juego
+L 0xCF46 ram_en_la_pagina_0
+C 0xCF47 direccion 0
+C 0xCF4A cambia el call a la BIOS de 0xD3CC por nop, in a,(0xA8): sin BIOS no hay RSLREG
+C 0xCF53 y los dos call a ENASLT de la biblioteca
+C 0xCF56 por la rutina de aqui abajo
+C 0xCF5D que hay en la pagina 0
+C 0xCF60 se apunta
+C 0xCF63 busca RAM
+C 0xCF66 no hay: Insuficiente Ram
+L 0xCF6A como_estaba
+C 0xCF6A los dos call, otra vez a ENASLT
+C 0xCF73 la pagina
+C 0xCF77 y la ranura de antes
+L 0xCF7A pon_ranura Como ENASLT de la BIOS: A, la ranura; H, la direccion
+C 0xCF7A que bits hay que tocar
+C 0xCF7D esta expandida
+C 0xCF80 el registro de ranuras
+C 0xCF84 puesta
+L 0xCF87 pon_subranura
+C 0xCF91 y se apunta donde lo busca la BIOS
+L 0xCF9A cambia_subranura
+C 0xCFA2 la ranura, un momento en la pagina 3
+C 0xCFB0 los dos bits, repetidos cuatro veces
+L 0xCFB2 repite_subranura
+C 0xCFBD el registro de subranuras se lee al reves
+C 0xCFC4 puesto
+C 0xCFC8 y la pagina 3, como estaba
+L 0xCFCE mascaras
+C 0xCFD0 la pagina, de 0 a 3
+L 0xCFD8 mascaras_gira
+C 0xCFE7 la ranura, repetida cuatro veces
+L 0xCFE9 mascaras_repite
+D 0xCFF3 0xCFF4 resto_2
+C 0xCF1E se apunta
+C 0xCF23 se apunta
+C 0xCF32 los lleva
+C 0xCF3F 2880 bytes
+C 0xCF42 los trae
+C 0xCF44 y la BIOS, otra vez
+C 0xCF4D de que va el parche
+C 0xCF50 se escribe
+C 0xCF5C la pagina 0
+C 0xCF70 a los dos
+C 0xCF76 en H
+C 0xCF82 se quitan
+C 0xCF83 y se ponen los nuevos
+C 0xCF88 la subranura
+C 0xCF8F se quitan los de esta pagina
+C 0xCF90 y los nuevos
+C 0xCF95 se apunta
+C 0xCF97 ahora, la ranura
+C 0xCF9C los bits de la pagina 3
+C 0xCFA7 la ranura, ahi
+C 0xCFA8 y el registro se ve en 0xFFFF
+C 0xCFAF la subranura
+C 0xCFB8 solo los de esta pagina
+C 0xCFC1 lo que habia
+C 0xCFCB la ranura
+C 0xCFCE sola
+C 0xCFD3 los dos bits de arriba
+C 0xCFDF y los contrarios
+C 0xCFE3 la ranura
+C 0xCFEE los de esta pagina
+C 0xCFF1 el signo dice si esta expandida

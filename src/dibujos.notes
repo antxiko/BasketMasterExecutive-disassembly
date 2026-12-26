@@ -1,0 +1,181 @@
+B 0x415A LOS DIBUJOS, LOS RUIDOS Y LAS MUSICAS (segundo BIN, en la cinta en 0x8534). No hay ni una instruccion.
+B 0x415A Cada dibujo: alto en lineas, ancho en bytes contando la mascara, y linea a linea el dibujo y luego la mascara (a 1 deja el fondo).
+D 0x415A 0x421C dibujo_00 corre sin balon, paso 1, mirando a la izquierda
+F 0x415A 2,6
+D 0x421C 0x42DE dibujo_01 sin balon, quieto o paso 2, mirando a la izquierda
+F 0x421C 2,6
+D 0x42DE 0x43A0 dibujo_02 corre sin balon, paso 3, mirando a la izquierda
+F 0x42DE 2,6
+D 0x43A0 0x4462 dibujo_03 corre con balon, paso 1 (toca el suelo), mirando a la izquierda
+F 0x43A0 2,6
+D 0x4462 0x4524 dibujo_04 con balon: paso 2 y parado botando, mirando a la izquierda
+F 0x4462 2,6
+D 0x4524 0x45E6 dibujo_05 corre con balon, paso 3, mirando a la izquierda
+F 0x4524 2,6
+D 0x45E6 0x46A8 dibujo_06 parado botando (toca el suelo), mirando a la izquierda
+F 0x45E6 2,6
+D 0x46A8 0x476A dibujo_07 parado botando, el balon a media altura, mirando a la izquierda
+F 0x46A8 2,6
+D 0x476A 0x485C dibujo_08 cuerpo en el aire con el balon, mirando a la izquierda
+F 0x476A 2,6
+D 0x485C 0x494E dibujo_09 cuerpo en el aire sin el, mirando a la izquierda
+F 0x485C 2,6
+D 0x494E 0x49B0 dibujo_0A cabeza de J2, mirando a la izquierda
+F 0x494E 2,6
+D 0x49B0 0x4A12 dibujo_0B cabeza de J1, mirando a la izquierda
+F 0x49B0 2,6
+D 0x4A12 0x4AD4 dibujo_0C corre sin balon, paso 1, mirando a la derecha
+F 0x4A12 2,6
+D 0x4AD4 0x4B96 dibujo_0D sin balon, quieto o paso 2, mirando a la derecha
+F 0x4AD4 2,6
+D 0x4B96 0x4C58 dibujo_0E corre sin balon, paso 3, mirando a la derecha
+F 0x4B96 2,6
+D 0x4C58 0x4D1A dibujo_0F corre con balon, paso 1 (toca el suelo), mirando a la derecha
+F 0x4C58 2,6
+D 0x4D1A 0x4DDC dibujo_10 con balon: paso 2 y parado botando, mirando a la derecha
+F 0x4D1A 2,6
+D 0x4DDC 0x4E9E dibujo_11 corre con balon, paso 3, mirando a la derecha
+F 0x4DDC 2,6
+D 0x4E9E 0x4F60 dibujo_12 parado botando (toca el suelo), mirando a la derecha
+F 0x4E9E 2,6
+D 0x4F60 0x5022 dibujo_13 parado botando, el balon a media altura, mirando a la derecha
+F 0x4F60 2,6
+D 0x5022 0x5114 dibujo_14 cuerpo en el aire con el balon, mirando a la derecha
+F 0x5022 2,6
+D 0x5114 0x5206 dibujo_15 cuerpo en el aire sin el, mirando a la derecha
+F 0x5114 2,6
+D 0x5206 0x5268 dibujo_16 cabeza de J2, mirando a la derecha
+F 0x5206 2,6
+D 0x5268 0x52CA dibujo_17 cabeza de J1, mirando a la derecha
+F 0x5268 2,6
+D 0x52CA 0x538C dibujo_18 corre sin balon, paso 1, de frente
+F 0x52CA 2,6
+D 0x538C 0x544E dibujo_19 sin balon, quieto o paso 2, de frente
+F 0x538C 2,6
+D 0x544E 0x5510 dibujo_1A corre sin balon, paso 3, de frente
+F 0x544E 2,6
+D 0x5510 0x55D2 dibujo_1B corre con balon, paso 1 (toca el suelo), de frente
+F 0x5510 2,6
+D 0x55D2 0x5694 dibujo_1C con balon: paso 2 y parado botando, de frente
+F 0x55D2 2,6
+D 0x5694 0x5756 dibujo_1D corre con balon, paso 3, de frente
+F 0x5694 2,6
+D 0x5756 0x5818 dibujo_1E parado botando (toca el suelo), de frente
+F 0x5756 2,6
+D 0x5818 0x58DA dibujo_1F parado botando, el balon a media altura, de frente
+F 0x5818 2,6
+D 0x58DA 0x59CC dibujo_20 cuerpo en el aire con el balon, de frente
+F 0x58DA 2,6
+D 0x59CC 0x5ABE dibujo_21 cuerpo en el aire sin el, de frente
+F 0x59CC 2,6
+D 0x5ABE 0x5B20 dibujo_22 cabeza de J2, de frente
+F 0x5ABE 2,6
+D 0x5B20 0x5B82 dibujo_23 cabeza de J1, de frente
+F 0x5B20 2,6
+D 0x5B82 0x5C44 dibujo_24 corre sin balon, paso 1, de espaldas
+F 0x5B82 2,6
+D 0x5C44 0x5D06 dibujo_25 sin balon, quieto o paso 2, de espaldas
+F 0x5C44 2,6
+D 0x5D06 0x5DC8 dibujo_26 corre sin balon, paso 3, de espaldas
+F 0x5D06 2,6
+D 0x5DC8 0x5E8A dibujo_27 corre con balon, paso 1 (toca el suelo), de espaldas
+F 0x5DC8 2,6
+D 0x5E8A 0x5F4C dibujo_28 con balon: paso 2 y parado botando, de espaldas
+F 0x5E8A 2,6
+D 0x5F4C 0x600E dibujo_29 corre con balon, paso 3, de espaldas
+F 0x5F4C 2,6
+D 0x600E 0x60D0 dibujo_2A parado botando (toca el suelo), de espaldas
+F 0x600E 2,6
+D 0x60D0 0x6192 dibujo_2B parado botando, el balon a media altura, de espaldas
+F 0x60D0 2,6
+D 0x6192 0x6284 dibujo_2C cuerpo en el aire con el balon, de espaldas
+F 0x6192 2,6
+D 0x6284 0x6376 dibujo_2D cuerpo en el aire sin el, de espaldas
+F 0x6284 2,6
+D 0x6376 0x63D8 dibujo_2E cabeza de J2, de espaldas
+F 0x6376 2,6
+D 0x63D8 0x643A dibujo_2F cabeza de J1, de espaldas
+F 0x63D8 2,6
+D 0x643A 0x652C dibujo_30 Mate, dibujo 1
+F 0x643A 2,6
+D 0x652C 0x661E dibujo_31 Mate, dibujo 2
+F 0x652C 2,6
+D 0x661E 0x6710 dibujo_32 Mate, dibujo 3
+F 0x661E 2,6
+D 0x6710 0x6802 dibujo_33 Mate, dibujo 4
+F 0x6710 2,6
+D 0x6802 0x68F4 dibujo_34 Mate, dibujo 5
+F 0x6802 2,6
+D 0x68F4 0x69E6 dibujo_35 Mate, dibujo 6
+F 0x68F4 2,6
+D 0x69E6 0x6AD8 dibujo_36 Suelta de frente de J2, dibujo 1
+F 0x69E6 2,6
+D 0x6AD8 0x6BCA dibujo_37 Suelta de frente de J2, dibujo 2
+F 0x6AD8 2,6
+D 0x6BCA 0x6CBC dibujo_38 Suelta de espaldas de J2, dibujo 1
+F 0x6BCA 2,6
+D 0x6CBC 0x6DAE dibujo_39 Suelta de espaldas de J2, dibujo 2
+F 0x6CBC 2,6
+D 0x6DAE 0x6EA0 dibujo_3A Suelta de frente de J1, dibujo 1
+F 0x6DAE 2,6
+D 0x6EA0 0x6F92 dibujo_3B Suelta de frente de J1, dibujo 2
+F 0x6EA0 2,6
+D 0x6F92 0x7084 dibujo_3C Suelta de espaldas de J1, dibujo 1
+F 0x6F92 2,6
+D 0x7084 0x7176 dibujo_3D Suelta de espaldas de J1, dibujo 2
+F 0x7084 2,6
+D 0x7176 0x7208 dibujo_3E Red de la izquierda, dibujo 1
+F 0x7176 2,6
+D 0x7208 0x729A dibujo_3F Red de la izquierda, dibujo 2
+F 0x7208 2,6
+D 0x729A 0x732C dibujo_40 Red de la izquierda, dibujo 3
+F 0x729A 2,6
+D 0x732C 0x73BE dibujo_41 Red de la izquierda, dibujo 4
+F 0x732C 2,6
+D 0x73BE 0x7450 dibujo_42 Red de la izquierda, dibujo 5
+F 0x73BE 2,6
+D 0x7450 0x74E2 dibujo_43 Red de la derecha, dibujo 1
+F 0x7450 2,6
+D 0x74E2 0x7574 dibujo_44 Red de la derecha, dibujo 2
+F 0x74E2 2,6
+D 0x7574 0x7606 dibujo_45 Red de la derecha, dibujo 3
+F 0x7574 2,6
+D 0x7606 0x7698 dibujo_46 Red de la derecha, dibujo 4
+F 0x7606 2,6
+D 0x7698 0x772A dibujo_47 Red de la derecha, dibujo 5
+F 0x7698 2,6
+D 0x772A 0x773C dibujo_48 El balon
+F 0x772A 2,2
+D 0x773C 0x774E dibujo_49 La sombra del balon
+F 0x773C 2,2
+D 0x774E 0x7750 medidas_del_aviso Alto y ancho de los dos que siguen, que se pintan sin mirarlos
+D 0x7750 0x7758 aviso_balon El balon pequenio que se enciende junto al nombre
+D 0x7758 0x7760 aviso_balon_apagado
+D 0x7760 0x77F8 tabla_de_dibujos Donde empieza cada dibujo, desde 0x415A
+F 0x7760 w8
+D 0x77F8 0x784A lista_de_marcadores Columna, fila y dibujo de cada pieza; acaba en 0xFF
+F 0x77F8 3
+D 0x784A 0x7ADC dibujos_de_marcadores Cinco piezas del marcador: alto, ancho en casillas y los puntos. La lista no pide la primera
+D 0x7ADC 0x7AE8 tabla_de_marcadores Donde empieza cada una, desde 0x784A
+D 0x7AE8 0x7B3D ruido_publico El publico al meter una canasta. Los ruidos: parejas de volumen (bits 4 a 7), ruido (2) y periodo (0 y 1; y el segundo byte); 0xFF, fin
+F 0x7AE8 2
+D 0x7B3D 0x7B51 resto_1 El final de otro ruido, sin principio
+D 0x7B51 0x7B76 ruido_red El balon por la red
+F 0x7B51 2
+D 0x7B76 0x7B7F ruido_bote El balon contra el suelo o contra el aro
+F 0x7B76 2
+D 0x7B7F 0x7B94 ruido_7B7F Un ruido que no pide nadie
+F 0x7B7F 2
+D 0x7B94 0x7B9D ruido_falta El aviso de las faltas
+F 0x7B94 2
+D 0x7B9D 0x7EAF melodias Los compases: notas de tres bytes, duracion y periodo; el 0xFF acaba el compas
+D 0x7EAF 0x7EF9 musica_menu Nueve compases: tres canales y la tabla de volumenes
+F 0x7EAF w4
+D 0x7EF9 0x7F49 musica_estadisticas Diez compases; al acabar sigue con el compas callado de detras, que no termina nunca: suena una vez
+F 0x7EF9 w4
+D 0x7F49 0x7F53 musica_silencio Un compas sin melodias. Como ningun canal lee un final, dura para siempre: es el silencio del partido
+F 0x7F49 w4
+D 0x7F53 0x7F71 volumenes_buenos Tres tablas de diez volumenes
+F 0x7F53 10
+D 0x7F71 0x7FBA musica_sin_segunda_voz La musica del menu sin el segundo canal: no la pide nadie
+F 0x7F71 w4

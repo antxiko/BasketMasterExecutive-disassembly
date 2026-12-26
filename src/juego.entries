@@ -1,0 +1,15 @@
+# El juego (tercer BIN)
+0x84D0   # la direccion de arranque de su cabecera
+0x84D3   # la tabla de saltos del principio: esta entrada va a la lista de pintado (0x94B0) como direccion
+0x84D6   # igual (0x94C9)
+0x9394   # entradas de la segunda tabla de saltos que solo usan trozos a los que se llega por 0x84D3 y 0x84D6
+0x93A0
+0xA0AA   # la multiplicacion: la llama 0x8B89
+0x9F6E   # el reloj: 0x9F60 lo mete como destino del segundo call de la interrupcion (0xD49E)
+0xAB28   # la musica: 0xAAE6 lo mete como destino del primer call de la interrupcion (0xD49B)
+0xAB83   # los efectos: igual
+0xB18E   # la fila corrida: 0xB113 mete su direccion en el call de 0xB166
+0xB1CD   # la fila sin correr: igual
+0x9599   # pinta al jugador 1: va a la lista de pintado como direccion (0x94D2)
+0x958F   # pinta al jugador 2: igual (0x94DB)
+0xAA7E   # tercera entrada de la musica (sigue tocando): no la llama nadie, esta entre las otras dos
